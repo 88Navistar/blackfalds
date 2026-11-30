@@ -35,7 +35,7 @@ export default function IndigenousTranslationBlock({ block }: BlockProps) {
       <div className="grid gap-8 lg:grid-cols-2">
         {translations.map((group) => (
           <div className="space-y-4" key={group.languageGroup.name}>
-            <div className="border-pacific-7/20 border-b pb-2">
+            <div className="border-gold-300 dark:border-gold-700 border-b pb-2">
               <h3 className="text-2xl font-bold">
                 {group.languageGroup.name} -{" "}
                 <span className="font-medium">

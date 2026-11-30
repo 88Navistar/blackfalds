@@ -6,20 +6,6 @@ type HeadingProps = {
 } & React.ComponentPropsWithoutRef<
   "div" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6"
 >;
-export function Eyebrow({
-  className,
-  ...props
-}: React.ComponentPropsWithoutRef<"p">) {
-  return (
-    <p
-      className={clsx(
-        className,
-        "bg-pacific-8 prose text-fluid-sm md:text-fluid-base w-fit rounded-2xl px-4 py-2 leading-6 text-sky-100 uppercase ring-2 ring-sky-900/10"
-      )}
-      {...props}
-    />
-  );
-}
 export function Heading({
   className,
   as: Element = "h2",
@@ -32,24 +18,6 @@ export function Heading({
       className={clsx(
         className,
         "font-headings text-4xl font-medium tracking-tighter text-pretty text-slate-800 data-[dark]:text-white sm:text-6xl"
-      )}
-      data-dark={dark ? "true" : undefined}
-    />
-  );
-}
-
-export function Subheading({
-  className,
-  as: Element = "h2",
-  dark = false,
-  ...props
-}: HeadingProps) {
-  return (
-    <Element
-      {...props}
-      className={clsx(
-        className,
-        "data-[dark]:text-pacific-6 font-mono text-xs/5 font-semibold tracking-widest text-slate-600 uppercase"
       )}
       data-dark={dark ? "true" : undefined}
     />
