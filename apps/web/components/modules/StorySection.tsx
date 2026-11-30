@@ -7,8 +7,8 @@ import { slugify } from "@/lib/utils";
 type PortableTextValue = ComponentProps<typeof CustomPortableText>["value"];
 
 const PROSE = "prose prose-stone md:prose-lg dark:prose-invert w-full";
-// Keeps anchored headings clear of the fixed header (h-16, md:h-28).
-const SCROLL_MARGIN = "scroll-mt-20 md:scroll-mt-32";
+// Keeps anchored headings clear of the header, which is h-16 once scrolled.
+const SCROLL_MARGIN = "scroll-mt-20";
 
 export interface StorySectionValue {
   _key: string;

@@ -4,11 +4,8 @@ export interface NavItem {
   label: string;
 }
 
+// No "Home" item: the logo in the header links home.
 export const navItems: NavItem[] = [
-  {
-    label: "Home",
-    href: "/",
-  },
   {
     label: "About",
     href: "/about",

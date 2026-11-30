@@ -27,12 +27,12 @@ export default function NavMobile() {
       <SheetDescription className="sr-only">
         Navigation menu for mobile devices
       </SheetDescription>
-      <SheetTrigger asChild className="md:hidden">
+      <SheetTrigger asChild>
         <Button aria-label="Open main menu" size="icon" variant="ghost">
           <Menu className="h-6 w-6" />
         </Button>
       </SheetTrigger>
-      <SheetContent className="flex w-[300px] flex-col p-2" side="left">
+      <SheetContent className="flex w-[300px] flex-col p-2" side="right">
         <div className="flex items-center justify-between py-4">
           <div className="flex items-center gap-4">
             <ModeToggle />
@@ -46,7 +46,7 @@ export default function NavMobile() {
           </div>
         </div>
 
-        <Separator className="bg-pacific-7" decorative />
+        <Separator className="bg-lime-900/20" decorative />
 
         <nav className="mt-4 flex flex-col space-y-4">
           {navItems.map((item) => (
@@ -61,8 +61,8 @@ export default function NavMobile() {
                       <Link
                         className={`text-foreground/70 hover:text-foreground rounded-md p-2 transition-colors ${
                           pathname === child.href
-                            ? "bg-pacific-7 text-slate-50"
-                            : "hover:bg-pacific-7/10"
+                            ? "text-gold-50 bg-lime-900"
+                            : "hover:bg-lime-900/10"
                         }`}
                         href={child.href}
                         key={child.href}
@@ -77,8 +77,8 @@ export default function NavMobile() {
                 <Link
                   className={`text-foreground/70 hover:text-foreground rounded-md p-2 transition-colors ${
                     pathname === item.href
-                      ? "bg-pacific-7 text-slate-50"
-                      : "hover:bg-pacific-7/10"
+                      ? "text-gold-50 bg-lime-900"
+                      : "hover:bg-lime-900/10"
                   }`}
                   href={item.href}
                   onClick={() => setOpen(false)}

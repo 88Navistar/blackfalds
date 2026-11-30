@@ -91,7 +91,8 @@ export default async function RootLayout({
           disableTransitionOnChange
           enableSystem
         >
-          <section className="min-h-screen pt-24">
+          {/* Reserves the header's full height (components/Header.tsx). */}
+          <section className="min-h-screen pt-16 md:pt-24">
             {/* Renders the toasts from app/client-utils.ts and DraftModeToast. */}
             <Toaster />
             {isDraftMode ? (
