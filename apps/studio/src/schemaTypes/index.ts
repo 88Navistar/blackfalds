@@ -9,10 +9,13 @@ import { carouselOne } from "./modules/CarouselOne";
 import { fullWidthImage } from "./modules/fullWidthImage";
 import { heroBlock } from "./modules/heroBlock";
 import { moduleBlock } from "./modules/moduleBlock";
+import { storySection } from "./modules/storySection";
 import { textWrapImage } from "./modules/textWrapImage";
 import { blockContent } from "./objects/blockContent";
 import { callToAction } from "./objects/callToAction";
 import { citationMark } from "./objects/citationMark";
+import { figure } from "./objects/figure";
+import { figureGallery } from "./objects/figureGallery";
 import { historicalFact } from "./objects/historicalFact";
 import { indigenousTranslation } from "./objects/indigenousTranslation";
 import { indigenousTranslationBlock } from "./objects/indigenousTranslationBlock";
@@ -20,6 +23,7 @@ import { infoSection } from "./objects/infoSection";
 import { link } from "./objects/link";
 import { source } from "./objects/source";
 import { sourceGroup } from "./objects/sourceGroup";
+import { storyContent } from "./objects/storyContent";
 import { aboutPage } from "./singletons/aboutPage";
 import { contactPage } from "./singletons/contactPage";
 import { homePageSingleton } from "./singletons/homePageSingleton";
@@ -50,6 +54,9 @@ export const schemaTypes = [
   link,
   source,
   sourceGroup,
+  storyContent,
+  figure,
+  figureGallery,
   // Modules
   books,
   fullWidthImage,
@@ -57,4 +64,5 @@ export const schemaTypes = [
   textWrapImage,
   carouselOne,
   acknowledgement,
+  storySection,
 ];

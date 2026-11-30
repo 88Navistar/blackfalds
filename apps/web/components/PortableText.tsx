@@ -12,6 +12,7 @@ import type { PortableTextComponents } from "next-sanity";
 import { PortableText } from "next-sanity";
 import type { ComponentProps } from "react";
 
+import { Figure, FigureGallery } from "@/components/Figure";
 import ResolvedLink from "@/components/ResolvedLink";
 
 import { Citation } from "./Citation";
@@ -81,6 +82,10 @@ export default function CustomPortableText({
           </h2>
         );
       },
+    },
+    types: {
+      figure: ({ value: figure }) => <Figure value={figure} />,
+      figureGallery: ({ value: gallery }) => <FigureGallery value={gallery} />,
     },
     marks: {
       link: ({ children, value: link }) => (

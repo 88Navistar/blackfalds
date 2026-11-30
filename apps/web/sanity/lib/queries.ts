@@ -323,7 +323,8 @@ export const postQuery = defineQuery(`
     // Calculate everything in one step
     "bodyText": array::join([
       coalesce(pt::text(modules[_type == "moduleBlock"][].content[]), ""),
-      coalesce(pt::text(modules[_type == "textWrapImage"][].content[]), "")
+      coalesce(pt::text(modules[_type == "textWrapImage"][].content[]), ""),
+      coalesce(pt::text(modules[_type == "storySection"][].content[]), "")
     ], " "),
   modules[]{
       ...,
@@ -336,6 +337,32 @@ export const postQuery = defineQuery(`
             ${linkReference},
             ${citationReference},
           }
+        }
+      },
+      _type == "storySection" => {
+        _type,
+        title,
+        "anchor": anchor.current,
+        content[]{
+          ...,
+          markDefs[]{
+            ...,
+            ${linkReference},
+            ${citationReference},
+          },
+          _type == "figure" => {
+            image{
+              ${imageWithMetadata}
+            },
+          },
+          _type == "figureGallery" => {
+            images[]{
+              ...,
+              image{
+                ${imageWithMetadata}
+              },
+            },
+          },
         }
       },
       _type == "fullWidthImage" => {

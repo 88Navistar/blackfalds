@@ -82,6 +82,7 @@ export const post = defineType({
       type: "array",
       of: [
         { type: "moduleBlock" }, // Reusable block content
+        { type: "storySection" }, // Headed story section with inline photos
         { type: "fullWidthImage" }, // Full width image
         { type: "textWrapImage" }, // Text wrap image
         { type: "carouselOne" }, // Carousel

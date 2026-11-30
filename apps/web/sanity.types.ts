@@ -64,6 +64,13 @@ export type Video = {
   tagline?: string;
 };
 
+export type StorySection = {
+  _type: "storySection";
+  title: string;
+  anchor?: Slug;
+  content?: StoryContent;
+};
+
 export type Acknowledgement = {
   _type: "acknowledgement";
   content?: BlockContent;
@@ -147,6 +154,30 @@ export type Books = {
   >;
 };
 
+export type FigureGallery = {
+  _type: "figureGallery";
+  images?: Array<
+    {
+      _key: string;
+    } & Figure
+  >;
+};
+
+export type Figure = {
+  _type: "figure";
+  image: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  };
+  alt?: string;
+  caption?: string;
+  credit?: string;
+  layout?: "full" | "narrow" | "left" | "right";
+};
+
 export type SourceReference = {
   _ref: string;
   _type: "reference";
@@ -154,14 +185,11 @@ export type SourceReference = {
   [internalGroqTypeReferenceTo]?: "source";
 };
 
-export type SourceGroup = {
-  _type: "sourceGroup";
-  title?: string;
-  sources?: Array<
-    {
-      _key: string;
-    } & SourceReference
-  >;
+export type PostReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "post";
 };
 
 export type ResourcePageReference = {
@@ -171,11 +199,59 @@ export type ResourcePageReference = {
   [internalGroqTypeReferenceTo]?: "resourcePage";
 };
 
-export type PostReference = {
-  _ref: string;
-  _type: "reference";
-  _weak?: boolean;
-  [internalGroqTypeReferenceTo]?: "post";
+export type StoryContent = Array<
+  | {
+      children?: Array<{
+        marks?: Array<string>;
+        text?: string;
+        _type: "span";
+        _key: string;
+      }>;
+      style?: "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
+      listItem?: "bullet" | "number";
+      markDefs?: Array<
+        | {
+            citation?: SourceReference;
+            _type: "citation";
+            _key: string;
+          }
+        | {
+            linkType?:
+              | "href"
+              | "staticpage"
+              | "project"
+              | "resourcePage"
+              | "mail";
+            href?: string;
+            staticpage?: "/" | "/about" | "/contact" | "/projects";
+            project?: PostReference;
+            resourcePage?: ResourcePageReference;
+            mail?: string;
+            openInNewTab?: boolean;
+            _type: "link";
+            _key: string;
+          }
+      >;
+      level?: number;
+      _type: "block";
+      _key: string;
+    }
+  | ({
+      _key: string;
+    } & Figure)
+  | ({
+      _key: string;
+    } & FigureGallery)
+>;
+
+export type SourceGroup = {
+  _type: "sourceGroup";
+  title?: string;
+  sources?: Array<
+    {
+      _key: string;
+    } & SourceReference
+  >;
 };
 
 export type Link = {
@@ -456,6 +532,9 @@ export type Post = {
     | ({
         _key: string;
       } & ModuleBlock)
+    | ({
+        _key: string;
+      } & StorySection)
     | ({
         _key: string;
       } & FullWidthImage_2)
@@ -852,6 +931,7 @@ export type AllSanitySchemaTypes =
   | HalfWidth
   | HalfWidthImage
   | Video
+  | StorySection
   | Acknowledgement
   | CarouselOne
   | TextWrapImage
@@ -859,10 +939,13 @@ export type AllSanitySchemaTypes =
   | FullWidthImage_2
   | BookReference
   | Books
+  | FigureGallery
+  | Figure
   | SourceReference
-  | SourceGroup
-  | ResourcePageReference
   | PostReference
+  | ResourcePageReference
+  | StoryContent
+  | SourceGroup
   | Link
   | CallToAction
   | InfoSection
@@ -1626,7 +1709,7 @@ export type MuralMediaQueryResult = Array<{
 
 // Source: ../web/sanity/lib/queries.ts
 // Variable: postQuery
-// Query: *[_type == "post" && slug.current == $slug] [0] {      _id,  _type,  _updatedAt,  "status": select(_originalId in path("drafts.**") => "draft", "published"),  "title": coalesce(title, "Untitled"),  "slug": slug.current,  excerpt,  coverImage{    ...,    "asset": asset{    _ref,    _type,    _type == 'reference' => @->{      url,          mimeType,          metadata {              lqip,              dimensions {                width,                height,                aspectRatio              }      }    },      }  },  "date": coalesce(date, _updatedAt),  "author": author->{firstName, lastName, picture},  "category": category->{    name,    slug  },  "featured": featured,    // Calculate everything in one step    "bodyText": array::join([      coalesce(pt::text(modules[_type == "moduleBlock"][].content[]), ""),      coalesce(pt::text(modules[_type == "textWrapImage"][].content[]), "")    ], " "),  modules[]{      ...,      _type == "moduleBlock" => {        _type,        content[]{          ...,          markDefs[]{            ...,              _type == "link" => {    "resourcePage": resourcePage->slug.current,    "project": project->slug.current,    "href": href,    "staticpage": staticpage,    "mail": mail,    "openInNewTab": openInNewTab  },              _type == "citation" => {    ...,    citation-> {      ...,      _id,      citationNumber,      title    }  },          }        }      },      _type == "fullWidthImage" => {        _type,        caption,        image{            ...,  "asset": asset {    _ref,    _type,    _type == 'reference' => @-> {      url,      mimeType,      metadata {        lqip,        dimensions {          width,          height,          aspectRatio        }      }    }  }        },      },      _type == "textWrapImage" => {        _type,        content[]{          ...,          markDefs[]{            ...,              _type == "link" => {    "resourcePage": resourcePage->slug.current,    "project": project->slug.current,    "href": href,    "staticpage": staticpage,    "mail": mail,    "openInNewTab": openInNewTab  },              _type == "citation" => {    ...,    citation-> {      ...,      _id,      citationNumber,      title    }  },          }        },        alignment,        image{            ...,  "asset": asset {    _ref,    _type,    _type == 'reference' => @-> {      url,      mimeType,      metadata {        lqip,        dimensions {          width,          height,          aspectRatio        }      }    }  }        },      },      _type == "carouselOne" => {        ...,        _type,        size,        indicators,        images[]{      _key,      asset->{        _id,        url,        mimeType,        metadata {          lqip,          dimensions {            width,            height          }        }      },      alt    },      },      }      }
+// Query: *[_type == "post" && slug.current == $slug] [0] {      _id,  _type,  _updatedAt,  "status": select(_originalId in path("drafts.**") => "draft", "published"),  "title": coalesce(title, "Untitled"),  "slug": slug.current,  excerpt,  coverImage{    ...,    "asset": asset{    _ref,    _type,    _type == 'reference' => @->{      url,          mimeType,          metadata {              lqip,              dimensions {                width,                height,                aspectRatio              }      }    },      }  },  "date": coalesce(date, _updatedAt),  "author": author->{firstName, lastName, picture},  "category": category->{    name,    slug  },  "featured": featured,    // Calculate everything in one step    "bodyText": array::join([      coalesce(pt::text(modules[_type == "moduleBlock"][].content[]), ""),      coalesce(pt::text(modules[_type == "textWrapImage"][].content[]), ""),      coalesce(pt::text(modules[_type == "storySection"][].content[]), "")    ], " "),  modules[]{      ...,      _type == "moduleBlock" => {        _type,        content[]{          ...,          markDefs[]{            ...,              _type == "link" => {    "resourcePage": resourcePage->slug.current,    "project": project->slug.current,    "href": href,    "staticpage": staticpage,    "mail": mail,    "openInNewTab": openInNewTab  },              _type == "citation" => {    ...,    citation-> {      ...,      _id,      citationNumber,      title    }  },          }        }      },      _type == "storySection" => {        _type,        title,        "anchor": anchor.current,        content[]{          ...,          markDefs[]{            ...,              _type == "link" => {    "resourcePage": resourcePage->slug.current,    "project": project->slug.current,    "href": href,    "staticpage": staticpage,    "mail": mail,    "openInNewTab": openInNewTab  },              _type == "citation" => {    ...,    citation-> {      ...,      _id,      citationNumber,      title    }  },          },          _type == "figure" => {            image{                ...,  "asset": asset {    _ref,    _type,    _type == 'reference' => @-> {      url,      mimeType,      metadata {        lqip,        dimensions {          width,          height,          aspectRatio        }      }    }  }            },          },          _type == "figureGallery" => {            images[]{              ...,              image{                  ...,  "asset": asset {    _ref,    _type,    _type == 'reference' => @-> {      url,      mimeType,      metadata {        lqip,        dimensions {          width,          height,          aspectRatio        }      }    }  }              },            },          },        }      },      _type == "fullWidthImage" => {        _type,        caption,        image{            ...,  "asset": asset {    _ref,    _type,    _type == 'reference' => @-> {      url,      mimeType,      metadata {        lqip,        dimensions {          width,          height,          aspectRatio        }      }    }  }        },      },      _type == "textWrapImage" => {        _type,        content[]{          ...,          markDefs[]{            ...,              _type == "link" => {    "resourcePage": resourcePage->slug.current,    "project": project->slug.current,    "href": href,    "staticpage": staticpage,    "mail": mail,    "openInNewTab": openInNewTab  },              _type == "citation" => {    ...,    citation-> {      ...,      _id,      citationNumber,      title    }  },          }        },        alignment,        image{            ...,  "asset": asset {    _ref,    _type,    _type == 'reference' => @-> {      url,      mimeType,      metadata {        lqip,        dimensions {          width,          height,          aspectRatio        }      }    }  }        },      },      _type == "carouselOne" => {        ...,        _type,        size,        indicators,        images[]{      _key,      asset->{        _id,        url,        mimeType,        metadata {          lqip,          dimensions {            width,            height          }        }      },      alt    },      },      }      }
 export type PostQueryResult = {
   _id: string;
   _type: "post";
@@ -1821,6 +1904,135 @@ export type PostQueryResult = {
       }
     | {
         _key: string;
+        _type: "storySection";
+        title: string;
+        anchor: string | null;
+        content: Array<
+          | {
+              children?: Array<{
+                marks?: Array<string>;
+                text?: string;
+                _type: "span";
+                _key: string;
+              }>;
+              style?:
+                | "blockquote"
+                | "h1"
+                | "h2"
+                | "h3"
+                | "h4"
+                | "h5"
+                | "h6"
+                | "normal";
+              listItem?: "bullet" | "number";
+              markDefs: Array<
+                | {
+                    citation: {
+                      _id: string;
+                      _type: "source";
+                      _createdAt: string;
+                      _updatedAt: string;
+                      _rev: string;
+                      citationNumber: number | null;
+                      author?: string;
+                      title: string | null;
+                      publicationDetails?: string;
+                    } | null;
+                    _type: "citation";
+                    _key: string;
+                  }
+                | {
+                    linkType?:
+                      | "href"
+                      | "mail"
+                      | "project"
+                      | "resourcePage"
+                      | "staticpage";
+                    href: string | null;
+                    staticpage:
+                      | "/"
+                      | "/about"
+                      | "/contact"
+                      | "/projects"
+                      | null;
+                    project: string | null;
+                    resourcePage: string | null;
+                    mail: string | null;
+                    openInNewTab: boolean | null;
+                    _type: "link";
+                    _key: string;
+                  }
+              > | null;
+              level?: number;
+              _type: "block";
+              _key: string;
+            }
+          | {
+              _key: string;
+              _type: "figure";
+              image: {
+                asset: {
+                  _ref: string;
+                  _type: "reference";
+                  url: string;
+                  mimeType: string;
+                  metadata: {
+                    lqip: string | null;
+                    dimensions: {
+                      width: number;
+                      height: number;
+                      aspectRatio: number;
+                    } | null;
+                  } | null;
+                } | null;
+                media?: unknown;
+                hotspot?: SanityImageHotspot;
+                crop?: SanityImageCrop;
+                _type: "image";
+              };
+              alt?: string;
+              caption?: string;
+              credit?: string;
+              layout?: "full" | "left" | "narrow" | "right";
+              markDefs: null;
+            }
+          | {
+              _key: string;
+              _type: "figureGallery";
+              images: Array<{
+                _key: string;
+                _type: "figure";
+                image: {
+                  asset: {
+                    _ref: string;
+                    _type: "reference";
+                    url: string;
+                    mimeType: string;
+                    metadata: {
+                      lqip: string | null;
+                      dimensions: {
+                        width: number;
+                        height: number;
+                        aspectRatio: number;
+                      } | null;
+                    } | null;
+                  } | null;
+                  media?: unknown;
+                  hotspot?: SanityImageHotspot;
+                  crop?: SanityImageCrop;
+                  _type: "image";
+                };
+                alt?: string;
+                caption?: string;
+                credit?: string;
+                layout?: "full" | "left" | "narrow" | "right";
+              }> | null;
+              markDefs: null;
+            }
+        > | null;
+      }
+    | {
+        _key: string;
         _type: "textWrapImage";
         image: {
           asset: {
@@ -1932,7 +2144,7 @@ declare global {
     '\n  *[_type == "post" && featured == true && defined(slug.current)] | order(date desc, _updatedAt desc) {\n    \n  _id,\n  _type,\n  _updatedAt,\n  "status": select(_originalId in path("drafts.**") => "draft", "published"),\n  "title": coalesce(title, "Untitled"),\n  "slug": slug.current,\n  excerpt,\n  coverImage{\n    ...,\n    "asset": asset{\n    _ref,\n    _type,\n    _type == \'reference\' => @->{\n      url,\n          mimeType,\n          metadata {\n              lqip,\n              dimensions {\n                width,\n                height,\n                aspectRatio\n              }\n      }\n    },\n    \n  }\n  },\n  "date": coalesce(date, _updatedAt),\n  "author": author->{firstName, lastName, picture},\n  "category": category->{\n    name,\n    slug\n  },\n  "featured": featured,\n\n  }\n': FeaturedPostsQueryResult;
     '\n  *[_type == "post" && _id != $skip && defined(slug.current)] | order(date desc, _updatedAt desc) [0...$limit] {\n    \n  _id,\n  _type,\n  _updatedAt,\n  "status": select(_originalId in path("drafts.**") => "draft", "published"),\n  "title": coalesce(title, "Untitled"),\n  "slug": slug.current,\n  excerpt,\n  coverImage{\n    ...,\n    "asset": asset{\n    _ref,\n    _type,\n    _type == \'reference\' => @->{\n      url,\n          mimeType,\n          metadata {\n              lqip,\n              dimensions {\n                width,\n                height,\n                aspectRatio\n              }\n      }\n    },\n    \n  }\n  },\n  "date": coalesce(date, _updatedAt),\n  "author": author->{firstName, lastName, picture},\n  "category": category->{\n    name,\n    slug\n  },\n  "featured": featured,\n\n  }\n': MorePostsQueryResult;
     '\n  *[\n    _type == "post" && \n    defined(slug.current) && \n    _id != $skip &&\n    category._ref in *[_type == "category" && slug.current in ["mural-media", "iron-ridge-mural"]]._id\n  ] {\n    \n  _id,\n  _type,\n  _updatedAt,\n  "status": select(_originalId in path("drafts.**") => "draft", "published"),\n  "title": coalesce(title, "Untitled"),\n  "slug": slug.current,\n  excerpt,\n  coverImage{\n    ...,\n    "asset": asset{\n    _ref,\n    _type,\n    _type == \'reference\' => @->{\n      url,\n          mimeType,\n          metadata {\n              lqip,\n              dimensions {\n                width,\n                height,\n                aspectRatio\n              }\n      }\n    },\n    \n  }\n  },\n  "date": coalesce(date, _updatedAt),\n  "author": author->{firstName, lastName, picture},\n  "category": category->{\n    name,\n    slug\n  },\n  "featured": featured,\n\n  }\n': MuralMediaQueryResult;
-    '\n  *[_type == "post" && slug.current == $slug] [0] {\n    \n  _id,\n  _type,\n  _updatedAt,\n  "status": select(_originalId in path("drafts.**") => "draft", "published"),\n  "title": coalesce(title, "Untitled"),\n  "slug": slug.current,\n  excerpt,\n  coverImage{\n    ...,\n    "asset": asset{\n    _ref,\n    _type,\n    _type == \'reference\' => @->{\n      url,\n          mimeType,\n          metadata {\n              lqip,\n              dimensions {\n                width,\n                height,\n                aspectRatio\n              }\n      }\n    },\n    \n  }\n  },\n  "date": coalesce(date, _updatedAt),\n  "author": author->{firstName, lastName, picture},\n  "category": category->{\n    name,\n    slug\n  },\n  "featured": featured,\n\n    // Calculate everything in one step\n    "bodyText": array::join([\n      coalesce(pt::text(modules[_type == "moduleBlock"][].content[]), ""),\n      coalesce(pt::text(modules[_type == "textWrapImage"][].content[]), "")\n    ], " "),\n  modules[]{\n      ...,\n      _type == "moduleBlock" => {\n        _type,\n        content[]{\n          ...,\n          markDefs[]{\n            ...,\n            \n  _type == "link" => {\n    "resourcePage": resourcePage->slug.current,\n    "project": project->slug.current,\n    "href": href,\n    "staticpage": staticpage,\n    "mail": mail,\n    "openInNewTab": openInNewTab\n  }\n,\n            \n  _type == "citation" => {\n    ...,\n    citation-> {\n      ...,\n      _id,\n      citationNumber,\n      title\n    }\n  }\n,\n          }\n        }\n      },\n      _type == "fullWidthImage" => {\n        _type,\n        caption,\n        image{\n          \n  ...,\n  "asset": asset {\n    _ref,\n    _type,\n    _type == \'reference\' => @-> {\n      url,\n      mimeType,\n      metadata {\n        lqip,\n        dimensions {\n          width,\n          height,\n          aspectRatio\n        }\n      }\n    }\n  }\n\n        },\n      },\n      _type == "textWrapImage" => {\n        _type,\n        content[]{\n          ...,\n          markDefs[]{\n            ...,\n            \n  _type == "link" => {\n    "resourcePage": resourcePage->slug.current,\n    "project": project->slug.current,\n    "href": href,\n    "staticpage": staticpage,\n    "mail": mail,\n    "openInNewTab": openInNewTab\n  }\n,\n            \n  _type == "citation" => {\n    ...,\n    citation-> {\n      ...,\n      _id,\n      citationNumber,\n      title\n    }\n  }\n,\n          }\n        },\n        alignment,\n        image{\n          \n  ...,\n  "asset": asset {\n    _ref,\n    _type,\n    _type == \'reference\' => @-> {\n      url,\n      mimeType,\n      metadata {\n        lqip,\n        dimensions {\n          width,\n          height,\n          aspectRatio\n        }\n      }\n    }\n  }\n\n        },\n      },\n      _type == "carouselOne" => {\n        ...,\n        _type,\n        size,\n        indicators,\n        images[]{\n      _key,\n      asset->{\n        _id,\n        url,\n        mimeType,\n        metadata {\n          lqip,\n          dimensions {\n            width,\n            height\n          }\n        }\n      },\n      alt\n    },\n\n      },\n      }\n      }\n    \n  \n': PostQueryResult;
+    '\n  *[_type == "post" && slug.current == $slug] [0] {\n    \n  _id,\n  _type,\n  _updatedAt,\n  "status": select(_originalId in path("drafts.**") => "draft", "published"),\n  "title": coalesce(title, "Untitled"),\n  "slug": slug.current,\n  excerpt,\n  coverImage{\n    ...,\n    "asset": asset{\n    _ref,\n    _type,\n    _type == \'reference\' => @->{\n      url,\n          mimeType,\n          metadata {\n              lqip,\n              dimensions {\n                width,\n                height,\n                aspectRatio\n              }\n      }\n    },\n    \n  }\n  },\n  "date": coalesce(date, _updatedAt),\n  "author": author->{firstName, lastName, picture},\n  "category": category->{\n    name,\n    slug\n  },\n  "featured": featured,\n\n    // Calculate everything in one step\n    "bodyText": array::join([\n      coalesce(pt::text(modules[_type == "moduleBlock"][].content[]), ""),\n      coalesce(pt::text(modules[_type == "textWrapImage"][].content[]), ""),\n      coalesce(pt::text(modules[_type == "storySection"][].content[]), "")\n    ], " "),\n  modules[]{\n      ...,\n      _type == "moduleBlock" => {\n        _type,\n        content[]{\n          ...,\n          markDefs[]{\n            ...,\n            \n  _type == "link" => {\n    "resourcePage": resourcePage->slug.current,\n    "project": project->slug.current,\n    "href": href,\n    "staticpage": staticpage,\n    "mail": mail,\n    "openInNewTab": openInNewTab\n  }\n,\n            \n  _type == "citation" => {\n    ...,\n    citation-> {\n      ...,\n      _id,\n      citationNumber,\n      title\n    }\n  }\n,\n          }\n        }\n      },\n      _type == "storySection" => {\n        _type,\n        title,\n        "anchor": anchor.current,\n        content[]{\n          ...,\n          markDefs[]{\n            ...,\n            \n  _type == "link" => {\n    "resourcePage": resourcePage->slug.current,\n    "project": project->slug.current,\n    "href": href,\n    "staticpage": staticpage,\n    "mail": mail,\n    "openInNewTab": openInNewTab\n  }\n,\n            \n  _type == "citation" => {\n    ...,\n    citation-> {\n      ...,\n      _id,\n      citationNumber,\n      title\n    }\n  }\n,\n          },\n          _type == "figure" => {\n            image{\n              \n  ...,\n  "asset": asset {\n    _ref,\n    _type,\n    _type == \'reference\' => @-> {\n      url,\n      mimeType,\n      metadata {\n        lqip,\n        dimensions {\n          width,\n          height,\n          aspectRatio\n        }\n      }\n    }\n  }\n\n            },\n          },\n          _type == "figureGallery" => {\n            images[]{\n              ...,\n              image{\n                \n  ...,\n  "asset": asset {\n    _ref,\n    _type,\n    _type == \'reference\' => @-> {\n      url,\n      mimeType,\n      metadata {\n        lqip,\n        dimensions {\n          width,\n          height,\n          aspectRatio\n        }\n      }\n    }\n  }\n\n              },\n            },\n          },\n        }\n      },\n      _type == "fullWidthImage" => {\n        _type,\n        caption,\n        image{\n          \n  ...,\n  "asset": asset {\n    _ref,\n    _type,\n    _type == \'reference\' => @-> {\n      url,\n      mimeType,\n      metadata {\n        lqip,\n        dimensions {\n          width,\n          height,\n          aspectRatio\n        }\n      }\n    }\n  }\n\n        },\n      },\n      _type == "textWrapImage" => {\n        _type,\n        content[]{\n          ...,\n          markDefs[]{\n            ...,\n            \n  _type == "link" => {\n    "resourcePage": resourcePage->slug.current,\n    "project": project->slug.current,\n    "href": href,\n    "staticpage": staticpage,\n    "mail": mail,\n    "openInNewTab": openInNewTab\n  }\n,\n            \n  _type == "citation" => {\n    ...,\n    citation-> {\n      ...,\n      _id,\n      citationNumber,\n      title\n    }\n  }\n,\n          }\n        },\n        alignment,\n        image{\n          \n  ...,\n  "asset": asset {\n    _ref,\n    _type,\n    _type == \'reference\' => @-> {\n      url,\n      mimeType,\n      metadata {\n        lqip,\n        dimensions {\n          width,\n          height,\n          aspectRatio\n        }\n      }\n    }\n  }\n\n        },\n      },\n      _type == "carouselOne" => {\n        ...,\n        _type,\n        size,\n        indicators,\n        images[]{\n      _key,\n      asset->{\n        _id,\n        url,\n        mimeType,\n        metadata {\n          lqip,\n          dimensions {\n            width,\n            height\n          }\n        }\n      },\n      alt\n    },\n\n      },\n      }\n      }\n    \n  \n': PostQueryResult;
     '\n  *[_type == "post" && defined(slug.current)]\n  {"slug": slug.current}\n': PostPagesSlugsResult;
     '\n  *[_type == "resourcePage" && defined(slug.current)]\n  {"slug": slug.current}\n': ResourcePagesSlugsResult;
   }
