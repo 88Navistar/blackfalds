@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
-  "ignoreCommand": "git diff HEAD^ HEAD --quiet -- . ../../packages/ ../../package.json ../../pnpm-lock.yaml ../../pnpm-workspace.yaml ../../turbo.json"
+  "installCommand": "pnpm config set \"//api.motion.dev/npm/:_authToken\" \"$MOTION_TOKEN\" && pnpm install",
+  "ignoreCommand": "git diff HEAD^ HEAD --quiet -- . ../../packages/ ../../package.json ../../pnpm-lock.yaml ../../pnpm-workspace.yaml ../../turbo.json ../../.npmrc"
 }

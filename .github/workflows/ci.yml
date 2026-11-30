@@ -35,6 +35,12 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
 
+      - name: Configure Motion+ registry auth
+        # pnpm 12 won't expand ${MOTION_TOKEN} from the committed .npmrc.
+        run: pnpm config set "//api.motion.dev/npm/:_authToken" "$MOTION_TOKEN"
+        env:
+          MOTION_TOKEN: ${{ secrets.MOTION_TOKEN }}
+
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 

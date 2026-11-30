@@ -13,7 +13,8 @@ A pnpm + Turborepo monorepo:
 ## Requirements
 
 - Node 24 (`.nvmrc`)
-- pnpm 12, pinned in `package.json` under `packageManager`. If your global pnpm is older and fails to switch versions, run commands through corepack (`corepack pnpm install`) or upgrade it with `npm i -g pnpm@12`.
+- pnpm 12, pinned in `package.json` under `packageManager`. Let `pnpm` resolve to corepack's shim (`which pnpm` should point into your Node install). Corepack then runs whatever version each repo pins. Older standalone or Homebrew pnpm launchers (9.x/10.x) can't switch to pnpm 12; they fail with `spawnSync …/.tools/pnpm/12.x/bin/pnpm ENOEXEC`. Until that's sorted, `corepack pnpm <command>` works.
+- A Motion+ token in pnpm's user-level config (see [Motion+](#motion)).
 
 ## Setup
 
@@ -54,3 +55,16 @@ Run `pnpm typegen` after changing a schema type or a GROQ query, and commit the 
   - URL: `https://www.blackfaldshistoricalsociety.com/api/revalidate`
   - Triggers: create, update, delete
   - Secret: the same value as `SANITY_REVALIDATE_SECRET`
+- **Motion+ token:** Vercel needs a `MOTION_TOKEN` environment variable (shared at team level on the 88Create team). CI needs a `MOTION_TOKEN` repository secret.
+
+## Motion+
+
+The web app depends on `motion` (import from `motion/react`) and `motion-plus` (an alias for `@motionplus/core`, imported from `motion-plus/react`). Motion+ installs from Motion's private registry, which requires a token.
+
+pnpm 12 ignores `${MOTION_TOKEN}` credentials in a committed `.npmrc`, so `.npmrc` holds only the registry mapping, and the token lives in pnpm's user-level config:
+
+- **Your machine, once:** run `pnpm config set "//api.motion.dev/npm/:_authToken" "$MOTION_TOKEN"`, with `MOTION_TOKEN` exported in your shell profile.
+- **Vercel:** `apps/web/vercel.json` runs the same command as its `installCommand`.
+- **GitHub Actions:** the CI workflow runs it before installing, using the `MOTION_TOKEN` repository secret.
+
+Never print or commit the token.

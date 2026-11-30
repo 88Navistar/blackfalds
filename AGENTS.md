@@ -24,6 +24,8 @@ CI (`.github/workflows/ci.yml`) runs check, check-types, a typegen freshness che
 
 If the global pnpm can't switch to the pinned version, prefix commands with `corepack` (`corepack pnpm install`).
 
+`motion-plus` (`@motionplus/core`) installs from Motion's private registry. The token is in pnpm's user-level config, not the repo (README › Motion+). If an install fails with a 401 for `@motionplus/core`, that config is missing. Never print or commit `MOTION_TOKEN`.
+
 ## Next.js
 
 The docs for the installed Next.js version are in `apps/web/node_modules/next/dist/docs/`. Read the relevant guide before writing Next.js code. APIs have moved since most training data was written: Cache Components, `proxy.ts`, and async `params`/`cookies`.
@@ -63,6 +65,10 @@ Every page uses next-sanity with Cache Components. The helpers live in `apps/web
 - **Presentation tool.** When you add a route to the site, update `mainDocuments` and `locations` in `sanity.config.ts`.
 - **Icons.** Import from per-icon subpaths, such as `import { CogIcon } from "@sanity/icons/Cog"`. v5 removed the root exports.
 - **Schema extraction** needs `--force` in Sanity 6. The scripts already pass it.
+
+## Animation
+
+Use `motion` and import from `motion/react`; `framer-motion` is its old name. The `motion-plus` package (Motion+, imported from `motion-plus/react`) is installed and available for premium components.
 
 ## Lint, format, TypeScript
 
