@@ -28,7 +28,12 @@ export const apiVersion =
   process.env.NEXT_PUBLIC_SANITY_API_VERSION || "2024-10-28";
 
 /**
- * Used to configure edit intent links, for Presentation Mode, as well as to configure where the Studio is mounted in the router.
+ * Where "edit in Studio" links (stega / visual editing) point: the local Studio
+ * in `next dev`, the deployed Studio in production builds. Override with
+ * NEXT_PUBLIC_SANITY_STUDIO_URL.
  */
 export const studioUrl =
-  process.env.NEXT_PUBLIC_SANITY_STUDIO_URL || "http://localhost:3333";
+  process.env.NEXT_PUBLIC_SANITY_STUDIO_URL ||
+  (process.env.NODE_ENV === "production"
+    ? "https://blackfalds.sanity.studio"
+    : "http://localhost:3333");

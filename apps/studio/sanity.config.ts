@@ -19,9 +19,15 @@ import { structure } from "./src/structure";
 const projectId = process.env.SANITY_STUDIO_PROJECT_ID || "8alr61oi";
 const dataset = process.env.SANITY_STUDIO_DATASET || "production";
 
-// The site the Presentation tool previews. Defaults to the local Next.js dev server.
+const SITE_URL = "https://www.blackfaldshistoricalsociety.com";
+const LOCAL_SITE_URL = "http://localhost:3000";
+
+// The site the Presentation tool previews: the local Next.js dev server while
+// running `sanity dev`, the live site in the deployed Studio. Override with
+// SANITY_STUDIO_PREVIEW_URL (e.g. to preview a Vercel preview deployment).
 const previewUrl =
-  process.env.SANITY_STUDIO_PREVIEW_URL || "http://localhost:3000";
+  process.env.SANITY_STUDIO_PREVIEW_URL ||
+  (process.env.NODE_ENV === "production" ? SITE_URL : LOCAL_SITE_URL);
 
 const homeLocation = { title: "Home", href: "/" };
 const projectsLocation = { title: "Projects", href: "/projects" };
