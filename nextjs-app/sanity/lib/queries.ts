@@ -1,7 +1,11 @@
 import { defineQuery } from "next-sanity";
 export const settingsQuery = defineQuery(`*[_type == "settings"][0]`);
 
-const postFields = /* groq */ `
+// Partial fragments below (projection members, not complete queries) are
+// intentionally NOT tagged with /* groq */. The tag makes the Sanity editor
+// extension lint them as standalone queries and report false parse errors.
+// They are still inlined and checked inside the defineQuery() queries.
+const postFields = `
   _id,
   _type,
   _updatedAt,
@@ -37,7 +41,7 @@ const postFields = /* groq */ `
   },
   "featured": featured,
 `;
-export const citationReference = /* groq */ `
+export const citationReference = `
   _type == "citation" => {
     ...,
     citation-> {
@@ -48,7 +52,7 @@ export const citationReference = /* groq */ `
     }
   }
 `;
-const linkReference = /* groq */ `
+const linkReference = `
   _type == "link" => {
     "resourcePage": resourcePage->slug.current,
     "project": post->slug.current,
@@ -66,7 +70,7 @@ const linkFields = /* groq */ `
       }
 `;
 // For use with urlForImage when the _ref is needed for validation,
-const imageWithMetadata = /* groq */ `
+const imageWithMetadata = `
   ...,
   "asset": asset {
     _ref,
@@ -238,8 +242,7 @@ export const sitemapData = defineQuery(`
     _type == "post" || 
     _type == "aboutPage" ||
     _type == "contactPage" ||
-    _type == "homePageSingleton" ||
-    _type == "projectPage"
+    _type == "homePageSingleton"
   ] | order(_type asc) {
     _type == "homePageSingleton" => {
       "slug": "",
@@ -253,11 +256,6 @@ export const sitemapData = defineQuery(`
     },
     _type == "contactPage" => {
       "slug": "contact",
-      "_type": _type,
-      "_updatedAt": _updatedAt
-    },
-    _type == "projectPage" => {
-      "slug": "projects",
       "_type": _type,
       "_updatedAt": _updatedAt
     },
@@ -313,7 +311,7 @@ export const muralMediaQuery = defineQuery(`
     _type == "post" && 
     defined(slug.current) && 
     _id != $skip &&
-    category->slug.current in ["mural-media", "iron-ridge-mural"]
+    category._ref in *[_type == "category" && slug.current in ["mural-media", "iron-ridge-mural"]]._id
   ] {
     ${postFields}
   }

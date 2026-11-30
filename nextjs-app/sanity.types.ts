@@ -13,112 +13,29 @@
  */
 
 // Source: schema.json
-export type SanityImagePaletteSwatch = {
-  _type: "sanity.imagePaletteSwatch";
-  background?: string;
-  foreground?: string;
-  population?: number;
-  title?: string;
-};
-
-export type SanityImagePalette = {
-  _type: "sanity.imagePalette";
-  darkMuted?: SanityImagePaletteSwatch;
-  lightVibrant?: SanityImagePaletteSwatch;
-  darkVibrant?: SanityImagePaletteSwatch;
-  vibrant?: SanityImagePaletteSwatch;
-  dominant?: SanityImagePaletteSwatch;
-  lightMuted?: SanityImagePaletteSwatch;
-  muted?: SanityImagePaletteSwatch;
-};
-
-export type SanityImageDimensions = {
-  _type: "sanity.imageDimensions";
-  height?: number;
-  width?: number;
-  aspectRatio?: number;
-};
-
-export type SanityFileAsset = {
-  _id: string;
-  _type: "sanity.fileAsset";
-  _createdAt: string;
-  _updatedAt: string;
-  _rev: string;
-  originalFilename?: string;
-  label?: string;
-  title?: string;
-  description?: string;
-  altText?: string;
-  sha1hash?: string;
-  extension?: string;
-  mimeType?: string;
-  size?: number;
-  assetId?: string;
-  uploadId?: string;
-  path?: string;
-  url?: string;
-  source?: SanityAssetSourceData;
-};
-
-export type Geopoint = {
-  _type: "geopoint";
-  lat?: number;
-  lng?: number;
-  alt?: number;
-};
-
 export type Acknowledgement = {
   _type: "acknowledgement";
-  content?: Array<{
-    children?: Array<{
-      marks?: Array<string>;
-      text?: string;
-      _type: "span";
-      _key: string;
-    }>;
-    style?: "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
-    listItem?: "bullet" | "number";
-    markDefs?: Array<
-      | {
-          citation?: {
-            _ref: string;
-            _type: "reference";
-            _weak?: boolean;
-            [internalGroqTypeReferenceTo]?: "source";
-          };
-          _type: "citation";
-          _key: string;
-        }
-      | {
-          linkType?:
-            | "href"
-            | "staticpage"
-            | "project"
-            | "resourcePage"
-            | "mail";
-          href?: string;
-          staticpage?: "/" | "/about" | "/contact" | "/projects";
-          project?: {
-            _ref: string;
-            _type: "reference";
-            _weak?: boolean;
-            [internalGroqTypeReferenceTo]?: "post";
-          };
-          resourcePage?: {
-            _ref: string;
-            _type: "reference";
-            _weak?: boolean;
-            [internalGroqTypeReferenceTo]?: "resourcePage";
-          };
-          mail?: string;
-          openInNewTab?: boolean;
-          _type: "link";
-          _key: string;
-        }
-    >;
-    level?: number;
-    _type: "block";
+  content?: BlockContent;
+};
+
+export type CarouselOne = {
+  _type: "carouselOne";
+  title?: string;
+  description?: string;
+  size?: "one" | "two" | "three";
+  indicators?: "none" | "dots" | "count";
+  images?: Array<{
+    asset?: {
+      _ref: string;
+      _type: "reference";
+      _weak?: boolean;
+      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+    };
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    alt?: string;
+    _type: "image";
     _key: string;
   }>;
 };
@@ -132,63 +49,14 @@ export type TextWrapImage = {
       _weak?: boolean;
       [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
     };
+    media?: unknown;
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
     alt?: string;
     caption?: string;
     _type: "image";
   };
-  content?: Array<{
-    children?: Array<{
-      marks?: Array<string>;
-      text?: string;
-      _type: "span";
-      _key: string;
-    }>;
-    style?: "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
-    listItem?: "bullet" | "number";
-    markDefs?: Array<
-      | {
-          citation?: {
-            _ref: string;
-            _type: "reference";
-            _weak?: boolean;
-            [internalGroqTypeReferenceTo]?: "source";
-          };
-          _type: "citation";
-          _key: string;
-        }
-      | {
-          linkType?:
-            | "href"
-            | "staticpage"
-            | "project"
-            | "resourcePage"
-            | "mail";
-          href?: string;
-          staticpage?: "/" | "/about" | "/contact" | "/projects";
-          project?: {
-            _ref: string;
-            _type: "reference";
-            _weak?: boolean;
-            [internalGroqTypeReferenceTo]?: "post";
-          };
-          resourcePage?: {
-            _ref: string;
-            _type: "reference";
-            _weak?: boolean;
-            [internalGroqTypeReferenceTo]?: "resourcePage";
-          };
-          mail?: string;
-          openInNewTab?: boolean;
-          _type: "link";
-          _key: string;
-        }
-    >;
-    level?: number;
-    _type: "block";
-    _key: string;
-  }>;
+  content?: BlockContent;
   alignment?: "left" | "right";
   width?: "small" | "medium" | "large";
 };
@@ -197,57 +65,7 @@ export type ModuleBlock = {
   _type: "moduleBlock";
   title?: string;
   subtitle?: string;
-  content?: Array<{
-    children?: Array<{
-      marks?: Array<string>;
-      text?: string;
-      _type: "span";
-      _key: string;
-    }>;
-    style?: "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
-    listItem?: "bullet" | "number";
-    markDefs?: Array<
-      | {
-          citation?: {
-            _ref: string;
-            _type: "reference";
-            _weak?: boolean;
-            [internalGroqTypeReferenceTo]?: "source";
-          };
-          _type: "citation";
-          _key: string;
-        }
-      | {
-          linkType?:
-            | "href"
-            | "staticpage"
-            | "project"
-            | "resourcePage"
-            | "mail";
-          href?: string;
-          staticpage?: "/" | "/about" | "/contact" | "/projects";
-          project?: {
-            _ref: string;
-            _type: "reference";
-            _weak?: boolean;
-            [internalGroqTypeReferenceTo]?: "post";
-          };
-          resourcePage?: {
-            _ref: string;
-            _type: "reference";
-            _weak?: boolean;
-            [internalGroqTypeReferenceTo]?: "resourcePage";
-          };
-          mail?: string;
-          openInNewTab?: boolean;
-          _type: "link";
-          _key: string;
-        }
-    >;
-    level?: number;
-    _type: "block";
-    _key: string;
-  }>;
+  content?: BlockContent;
 };
 
 export type FullWidthImage = {
@@ -261,6 +79,7 @@ export type FullWidthImage = {
       _weak?: boolean;
       [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
     };
+    media?: unknown;
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
     alt?: string;
@@ -277,57 +96,7 @@ export type Books = {
   _rev: string;
   title?: string;
   slug?: Slug;
-  content?: Array<{
-    children?: Array<{
-      marks?: Array<string>;
-      text?: string;
-      _type: "span";
-      _key: string;
-    }>;
-    style?: "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
-    listItem?: "bullet" | "number";
-    markDefs?: Array<
-      | {
-          citation?: {
-            _ref: string;
-            _type: "reference";
-            _weak?: boolean;
-            [internalGroqTypeReferenceTo]?: "source";
-          };
-          _type: "citation";
-          _key: string;
-        }
-      | {
-          linkType?:
-            | "href"
-            | "staticpage"
-            | "project"
-            | "resourcePage"
-            | "mail";
-          href?: string;
-          staticpage?: "/" | "/about" | "/contact" | "/projects";
-          project?: {
-            _ref: string;
-            _type: "reference";
-            _weak?: boolean;
-            [internalGroqTypeReferenceTo]?: "post";
-          };
-          resourcePage?: {
-            _ref: string;
-            _type: "reference";
-            _weak?: boolean;
-            [internalGroqTypeReferenceTo]?: "resourcePage";
-          };
-          mail?: string;
-          openInNewTab?: boolean;
-          _type: "link";
-          _key: string;
-        }
-    >;
-    level?: number;
-    _type: "block";
-    _key: string;
-  }>;
+  content?: BlockContent;
   books?: Array<{
     _ref: string;
     _type: "reference";
@@ -347,14 +116,6 @@ export type SourceGroup = {
     _key: string;
     [internalGroqTypeReferenceTo]?: "source";
   }>;
-};
-
-export type CallToAction = {
-  _type: "callToAction";
-  heading?: string;
-  text?: string;
-  buttonText?: string;
-  link?: Link;
 };
 
 export type Link = {
@@ -378,61 +139,19 @@ export type Link = {
   openInNewTab?: boolean;
 };
 
+export type CallToAction = {
+  _type: "callToAction";
+  heading: string;
+  text?: string;
+  buttonText?: string;
+  link?: Link;
+};
+
 export type InfoSection = {
   _type: "infoSection";
   heading?: string;
   subheading?: string;
-  content?: Array<{
-    children?: Array<{
-      marks?: Array<string>;
-      text?: string;
-      _type: "span";
-      _key: string;
-    }>;
-    style?: "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
-    listItem?: "bullet" | "number";
-    markDefs?: Array<
-      | {
-          citation?: {
-            _ref: string;
-            _type: "reference";
-            _weak?: boolean;
-            [internalGroqTypeReferenceTo]?: "source";
-          };
-          _type: "citation";
-          _key: string;
-        }
-      | {
-          linkType?:
-            | "href"
-            | "staticpage"
-            | "project"
-            | "resourcePage"
-            | "mail";
-          href?: string;
-          staticpage?: "/" | "/about" | "/contact" | "/projects";
-          project?: {
-            _ref: string;
-            _type: "reference";
-            _weak?: boolean;
-            [internalGroqTypeReferenceTo]?: "post";
-          };
-          resourcePage?: {
-            _ref: string;
-            _type: "reference";
-            _weak?: boolean;
-            [internalGroqTypeReferenceTo]?: "resourcePage";
-          };
-          mail?: string;
-          openInNewTab?: boolean;
-          _type: "link";
-          _key: string;
-        }
-    >;
-    level?: number;
-    _type: "block";
-    _key: string;
-  }>;
+  content?: BlockContent;
 };
 
 export type IndigenousTranslationBlock = {
@@ -473,8 +192,8 @@ export type HistoricalFact = {
   _createdAt: string;
   _updatedAt: string;
   _rev: string;
-  year?: number;
-  title?: string;
+  year: number;
+  title: string;
   snippet?: string;
 };
 
@@ -492,6 +211,7 @@ export type HeroBlock = {
           _weak?: boolean;
           [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
         };
+        media?: unknown;
         hotspot?: SanityImageHotspot;
         crop?: SanityImageCrop;
         alt?: string;
@@ -508,6 +228,7 @@ export type HeroBlock = {
           _weak?: boolean;
           [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
         };
+        media?: unknown;
         hotspot?: SanityImageHotspot;
         crop?: SanityImageCrop;
         alt?: string;
@@ -593,6 +314,7 @@ export type Book = {
       _weak?: boolean;
       [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
     };
+    media?: unknown;
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
     alt?: string;
@@ -621,25 +343,20 @@ export type HomePageSingleton = {
   }>;
 };
 
-export type CarouselOne = {
-  _type: "carouselOne";
-  title?: string;
-  description?: string;
-  size?: "one" | "two" | "three";
-  indicators?: "none" | "dots" | "count";
-  images?: Array<{
-    asset?: {
-      _ref: string;
-      _type: "reference";
-      _weak?: boolean;
-      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
-    };
-    hotspot?: SanityImageHotspot;
-    crop?: SanityImageCrop;
-    alt?: string;
-    _type: "image";
-    _key: string;
-  }>;
+export type SanityImageCrop = {
+  _type: "sanity.imageCrop";
+  top: number;
+  bottom: number;
+  left: number;
+  right: number;
+};
+
+export type SanityImageHotspot = {
+  _type: "sanity.imageHotspot";
+  x: number;
+  y: number;
+  height: number;
+  width: number;
 };
 
 export type Settings = {
@@ -648,7 +365,7 @@ export type Settings = {
   _createdAt: string;
   _updatedAt: string;
   _rev: string;
-  title?: string;
+  title: string;
   description?: Array<{
     children?: Array<{
       marks?: Array<string>;
@@ -659,7 +376,7 @@ export type Settings = {
     style?: "normal";
     listItem?: never;
     markDefs?: Array<{
-      href?: string;
+      href: string;
       _type: "link";
       _key: string;
     }>;
@@ -674,6 +391,7 @@ export type Settings = {
       _weak?: boolean;
       [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
     };
+    media?: unknown;
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
     alt?: string;
@@ -698,6 +416,7 @@ export type ContactPage = {
       _weak?: boolean;
       [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
     };
+    media?: unknown;
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
     alt?: string;
@@ -722,8 +441,8 @@ export type Post = {
   _createdAt: string;
   _updatedAt: string;
   _rev: string;
-  title?: string;
-  slug?: Slug;
+  title: string;
+  slug: Slug;
   category?: {
     _ref: string;
     _type: "reference";
@@ -731,13 +450,14 @@ export type Post = {
     [internalGroqTypeReferenceTo]?: "category";
   };
   featured?: boolean;
-  coverImage?: {
+  coverImage: {
     asset?: {
       _ref: string;
       _type: "reference";
       _weak?: boolean;
       [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
     };
+    media?: unknown;
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
     alt?: string;
@@ -759,38 +479,12 @@ export type Post = {
     | ({
         _key: string;
       } & Acknowledgement)
-    | {
-        title?: string;
-        slug?: Slug;
-        content?: BlockContent;
-        books?: Array<{
-          _ref: string;
-          _type: "reference";
-          _weak?: boolean;
-          _key: string;
-          [internalGroqTypeReferenceTo]?: "book";
-        }>;
-        _type: "books";
+    | ({
         _key: string;
-      }
-    | {
-        title?: string;
-        content?: BlockContent;
-        image?: {
-          asset?: {
-            _ref: string;
-            _type: "reference";
-            _weak?: boolean;
-            [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
-          };
-          hotspot?: SanityImageHotspot;
-          crop?: SanityImageCrop;
-          alt?: string;
-          _type: "image";
-        };
-        _type: "book";
+      } & Books)
+    | ({
         _key: string;
-      }
+      } & Book)
   >;
   excerpt?: string;
   date?: string;
@@ -808,8 +502,8 @@ export type Person = {
   _createdAt: string;
   _updatedAt: string;
   _rev: string;
-  firstName?: string;
-  lastName?: string;
+  firstName: string;
+  lastName: string;
   picture?: {
     asset?: {
       _ref: string;
@@ -817,11 +511,18 @@ export type Person = {
       _weak?: boolean;
       [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
     };
+    media?: unknown;
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
     alt?: string;
     _type: "image";
   };
+};
+
+export type Slug = {
+  _type: "slug";
+  current: string;
+  source?: string;
 };
 
 export type ResourcePage = {
@@ -830,9 +531,9 @@ export type ResourcePage = {
   _createdAt: string;
   _updatedAt: string;
   _rev: string;
-  name?: string;
-  slug?: Slug;
-  heading?: string;
+  name: string;
+  slug: Slug;
+  heading: string;
   subheading?: string;
   pageBuilder?: Array<
     | ({
@@ -850,63 +551,6 @@ export type ResourcePage = {
   >;
 };
 
-export type SanityImageCrop = {
-  _type: "sanity.imageCrop";
-  top?: number;
-  bottom?: number;
-  left?: number;
-  right?: number;
-};
-
-export type SanityImageHotspot = {
-  _type: "sanity.imageHotspot";
-  x?: number;
-  y?: number;
-  height?: number;
-  width?: number;
-};
-
-export type SanityImageAsset = {
-  _id: string;
-  _type: "sanity.imageAsset";
-  _createdAt: string;
-  _updatedAt: string;
-  _rev: string;
-  originalFilename?: string;
-  label?: string;
-  title?: string;
-  description?: string;
-  altText?: string;
-  sha1hash?: string;
-  extension?: string;
-  mimeType?: string;
-  size?: number;
-  assetId?: string;
-  uploadId?: string;
-  path?: string;
-  url?: string;
-  metadata?: SanityImageMetadata;
-  source?: SanityAssetSourceData;
-};
-
-export type SanityAssetSourceData = {
-  _type: "sanity.assetSourceData";
-  name?: string;
-  id?: string;
-  url?: string;
-};
-
-export type SanityImageMetadata = {
-  _type: "sanity.imageMetadata";
-  location?: Geopoint;
-  dimensions?: SanityImageDimensions;
-  palette?: SanityImagePalette;
-  lqip?: string;
-  blurHash?: string;
-  hasAlpha?: boolean;
-  isOpaque?: boolean;
-};
-
 export type Category = {
   _id: string;
   _type: "category";
@@ -914,13 +558,7 @@ export type Category = {
   _updatedAt: string;
   _rev: string;
   name?: string;
-  slug?: Slug;
-};
-
-export type Slug = {
-  _type: "slug";
-  current?: string;
-  source?: string;
+  slug: Slug;
 };
 
 export type Source = {
@@ -975,7 +613,7 @@ export type SanityAssistOutputField = {
 
 export type SanityAssistInstructionContext = {
   _type: "sanity.assist.instruction.context";
-  reference?: {
+  reference: {
     _ref: string;
     _type: "reference";
     _weak?: boolean;
@@ -1008,7 +646,7 @@ export type AssistInstructionContext = {
 
 export type SanityAssistInstructionUserInput = {
   _type: "sanity.assist.instruction.userInput";
-  message?: string;
+  message: string;
   description?: string;
 };
 
@@ -1070,20 +708,112 @@ export type SanityAssistSchemaTypeField = {
   >;
 };
 
+export type SanityImagePaletteSwatch = {
+  _type: "sanity.imagePaletteSwatch";
+  background?: string;
+  foreground?: string;
+  population?: number;
+  title?: string;
+};
+
+export type SanityImagePalette = {
+  _type: "sanity.imagePalette";
+  darkMuted?: SanityImagePaletteSwatch;
+  lightVibrant?: SanityImagePaletteSwatch;
+  darkVibrant?: SanityImagePaletteSwatch;
+  vibrant?: SanityImagePaletteSwatch;
+  dominant?: SanityImagePaletteSwatch;
+  lightMuted?: SanityImagePaletteSwatch;
+  muted?: SanityImagePaletteSwatch;
+};
+
+export type SanityImageDimensions = {
+  _type: "sanity.imageDimensions";
+  height: number;
+  width: number;
+  aspectRatio: number;
+};
+
+export type SanityImageMetadata = {
+  _type: "sanity.imageMetadata";
+  location?: Geopoint;
+  dimensions?: SanityImageDimensions;
+  palette?: SanityImagePalette;
+  lqip?: string;
+  blurHash?: string;
+  hasAlpha?: boolean;
+  isOpaque?: boolean;
+};
+
+export type SanityFileAsset = {
+  _id: string;
+  _type: "sanity.fileAsset";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  originalFilename?: string;
+  label?: string;
+  title?: string;
+  description?: string;
+  altText?: string;
+  sha1hash?: string;
+  extension?: string;
+  mimeType?: string;
+  size?: number;
+  assetId?: string;
+  uploadId?: string;
+  path?: string;
+  url?: string;
+  source?: SanityAssetSourceData;
+};
+
+export type SanityAssetSourceData = {
+  _type: "sanity.assetSourceData";
+  name?: string;
+  id?: string;
+  url?: string;
+};
+
+export type SanityImageAsset = {
+  _id: string;
+  _type: "sanity.imageAsset";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  originalFilename?: string;
+  label?: string;
+  title?: string;
+  description?: string;
+  altText?: string;
+  sha1hash?: string;
+  extension?: string;
+  mimeType?: string;
+  size?: number;
+  assetId?: string;
+  uploadId?: string;
+  path?: string;
+  url?: string;
+  metadata?: SanityImageMetadata;
+  source?: SanityAssetSourceData;
+};
+
+export type Geopoint = {
+  _type: "geopoint";
+  lat?: number;
+  lng?: number;
+  alt?: number;
+};
+
 export type AllSanitySchemaTypes =
-  | SanityImagePaletteSwatch
-  | SanityImagePalette
-  | SanityImageDimensions
-  | SanityFileAsset
-  | Geopoint
   | Acknowledgement
+  | CarouselOne
   | TextWrapImage
   | ModuleBlock
   | FullWidthImage
   | Books
   | SourceGroup
-  | CallToAction
   | Link
+  | CallToAction
   | InfoSection
   | IndigenousTranslationBlock
   | IndigenousTranslation
@@ -1093,20 +823,16 @@ export type AllSanitySchemaTypes =
   | BlockContent
   | Book
   | HomePageSingleton
-  | CarouselOne
+  | SanityImageCrop
+  | SanityImageHotspot
   | Settings
   | ContactPage
   | AboutPage
   | Post
   | Person
-  | ResourcePage
-  | SanityImageCrop
-  | SanityImageHotspot
-  | SanityImageAsset
-  | SanityAssetSourceData
-  | SanityImageMetadata
-  | Category
   | Slug
+  | ResourcePage
+  | Category
   | Source
   | SanityAssistInstructionTask
   | SanityAssistTaskStatus
@@ -1119,7 +845,15 @@ export type AllSanitySchemaTypes =
   | SanityAssistInstructionPrompt
   | SanityAssistInstructionFieldRef
   | SanityAssistInstruction
-  | SanityAssistSchemaTypeField;
+  | SanityAssistSchemaTypeField
+  | SanityImagePaletteSwatch
+  | SanityImagePalette
+  | SanityImageDimensions
+  | SanityImageMetadata
+  | SanityFileAsset
+  | SanityAssetSourceData
+  | SanityImageAsset
+  | Geopoint;
 export declare const internalGroqTypeReferenceTo: unique symbol;
 // Source: ./sanity/lib/queries.ts
 // Variable: settingsQuery
@@ -1130,7 +864,7 @@ export type SettingsQueryResult = {
   _createdAt: string;
   _updatedAt: string;
   _rev: string;
-  title?: string;
+  title: string;
   description?: Array<{
     children?: Array<{
       marks?: Array<string>;
@@ -1141,7 +875,7 @@ export type SettingsQueryResult = {
     style?: "normal";
     listItem?: never;
     markDefs?: Array<{
-      href?: string;
+      href: string;
       _type: "link";
       _key: string;
     }>;
@@ -1156,6 +890,7 @@ export type SettingsQueryResult = {
       _weak?: boolean;
       [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
     };
+    media?: unknown;
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
     alt?: string;
@@ -1285,12 +1020,13 @@ export type ContactPageQueryResult = {
       metadata: {
         lqip: string | null;
         dimensions: {
-          width: number | null;
-          height: number | null;
-          aspectRatio: number | null;
+          width: number;
+          height: number;
+          aspectRatio: number;
         } | null;
       } | null;
     } | null;
+    media?: unknown;
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
     alt?: string;
@@ -1316,12 +1052,13 @@ export type HomePageSingletonQueryResult = {
             metadata: {
               lqip: string | null;
               dimensions: {
-                width: number | null;
-                height: number | null;
-                aspectRatio: number | null;
+                width: number;
+                height: number;
+                aspectRatio: number;
               } | null;
             } | null;
           } | null;
+          media?: unknown;
           hotspot?: SanityImageHotspot;
           crop?: SanityImageCrop;
           alt?: string;
@@ -1340,12 +1077,13 @@ export type HomePageSingletonQueryResult = {
             metadata: {
               lqip: string | null;
               dimensions: {
-                width: number | null;
-                height: number | null;
-                aspectRatio: number | null;
+                width: number;
+                height: number;
+                aspectRatio: number;
               } | null;
             } | null;
           } | null;
+          media?: unknown;
           hotspot?: SanityImageHotspot;
           crop?: SanityImageCrop;
           alt?: string;
@@ -1373,8 +1111,8 @@ export type HomePageSingletonQueryResult = {
         metadata: {
           lqip: string | null;
           dimensions: {
-            width: number | null;
-            height: number | null;
+            width: number;
+            height: number;
           } | null;
         } | null;
       } | null;
@@ -1383,8 +1121,8 @@ export type HomePageSingletonQueryResult = {
   } | null;
   historicalFacts: Array<{
     _id: string;
-    year: number | null;
-    title: string | null;
+    year: number;
+    title: string;
     snippet: string | null;
   }> | null;
 } | null;
@@ -1393,15 +1131,15 @@ export type HomePageSingletonQueryResult = {
 export type GetResourcePageQueryResult = {
   _id: string;
   _type: "resourcePage";
-  name: string | null;
-  slug: Slug | null;
-  heading: string | null;
+  name: string;
+  slug: Slug;
+  heading: string;
   subheading: string | null;
   pageBuilder: Array<
     | {
         _key: string;
         _type: "callToAction";
-        heading?: string;
+        heading: string;
         text?: string;
         buttonText?: string;
         link: {
@@ -1513,7 +1251,7 @@ export type GetResourcePageQueryResult = {
   > | null;
 } | null;
 // Variable: sitemapData
-// Query: *[    _type == "resourcePage" ||     _type == "post" ||     _type == "aboutPage" ||    _type == "contactPage" ||    _type == "homePageSingleton" ||    _type == "projectPage"  ] | order(_type asc) {    _type == "homePageSingleton" => {      "slug": "",      "_type": _type,      "_updatedAt": _updatedAt    },    _type == "aboutPage" => {      "slug": "about",      "_type": _type,      "_updatedAt": _updatedAt    },    _type == "contactPage" => {      "slug": "contact",      "_type": _type,      "_updatedAt": _updatedAt    },    _type == "projectPage" => {      "slug": "projects",      "_type": _type,      "_updatedAt": _updatedAt    },    _type in ["resourcePage", "post"] => {      "slug": slug.current,      "_type": _type,      "_updatedAt": _updatedAt    }  }
+// Query: *[    _type == "resourcePage" ||     _type == "post" ||     _type == "aboutPage" ||    _type == "contactPage" ||    _type == "homePageSingleton"  ] | order(_type asc) {    _type == "homePageSingleton" => {      "slug": "",      "_type": _type,      "_updatedAt": _updatedAt    },    _type == "aboutPage" => {      "slug": "about",      "_type": _type,      "_updatedAt": _updatedAt    },    _type == "contactPage" => {      "slug": "contact",      "_type": _type,      "_updatedAt": _updatedAt    },    _type in ["resourcePage", "post"] => {      "slug": slug.current,      "_type": _type,      "_updatedAt": _updatedAt    }  }
 export type SitemapDataResult = Array<
   | {
       slug: "about";
@@ -1531,12 +1269,12 @@ export type SitemapDataResult = Array<
       _updatedAt: string;
     }
   | {
-      slug: string | null;
+      slug: string;
       _type: "post";
       _updatedAt: string;
     }
   | {
-      slug: string | null;
+      slug: string;
       _type: "resourcePage";
       _updatedAt: string;
     }
@@ -1612,9 +1350,9 @@ export type AllBooksQueryResult = Array<{
         url: string | null;
         metadata: {
           dimensions: {
-            width: number | null;
-            height: number | null;
-            aspectRatio: number | null;
+            width: number;
+            height: number;
+            aspectRatio: number;
           } | null;
         } | null;
       } | null;
@@ -1628,8 +1366,8 @@ export type AllPostsQueryResult = Array<{
   _type: "post";
   _updatedAt: string;
   status: "draft" | "published";
-  title: string | "Untitled";
-  slug: string | null;
+  title: string;
+  slug: string;
   excerpt: string | null;
   coverImage: {
     asset: {
@@ -1640,21 +1378,22 @@ export type AllPostsQueryResult = Array<{
       metadata: {
         lqip: string | null;
         dimensions: {
-          width: number | null;
-          height: number | null;
-          aspectRatio: number | null;
+          width: number;
+          height: number;
+          aspectRatio: number;
         } | null;
       } | null;
     } | null;
+    media?: unknown;
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
     alt?: string;
     _type: "image";
-  } | null;
+  };
   date: string;
   author: {
-    firstName: string | null;
-    lastName: string | null;
+    firstName: string;
+    lastName: string;
     picture: {
       asset?: {
         _ref: string;
@@ -1662,6 +1401,7 @@ export type AllPostsQueryResult = Array<{
         _weak?: boolean;
         [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
       };
+      media?: unknown;
       hotspot?: SanityImageHotspot;
       crop?: SanityImageCrop;
       alt?: string;
@@ -1670,7 +1410,7 @@ export type AllPostsQueryResult = Array<{
   } | null;
   category: {
     name: string | null;
-    slug: Slug | null;
+    slug: Slug;
   } | null;
   featured: boolean | null;
 }>;
@@ -1681,8 +1421,8 @@ export type FeaturedPostsQueryResult = Array<{
   _type: "post";
   _updatedAt: string;
   status: "draft" | "published";
-  title: string | "Untitled";
-  slug: string | null;
+  title: string;
+  slug: string;
   excerpt: string | null;
   coverImage: {
     asset: {
@@ -1693,21 +1433,22 @@ export type FeaturedPostsQueryResult = Array<{
       metadata: {
         lqip: string | null;
         dimensions: {
-          width: number | null;
-          height: number | null;
-          aspectRatio: number | null;
+          width: number;
+          height: number;
+          aspectRatio: number;
         } | null;
       } | null;
     } | null;
+    media?: unknown;
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
     alt?: string;
     _type: "image";
-  } | null;
+  };
   date: string;
   author: {
-    firstName: string | null;
-    lastName: string | null;
+    firstName: string;
+    lastName: string;
     picture: {
       asset?: {
         _ref: string;
@@ -1715,6 +1456,7 @@ export type FeaturedPostsQueryResult = Array<{
         _weak?: boolean;
         [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
       };
+      media?: unknown;
       hotspot?: SanityImageHotspot;
       crop?: SanityImageCrop;
       alt?: string;
@@ -1723,9 +1465,9 @@ export type FeaturedPostsQueryResult = Array<{
   } | null;
   category: {
     name: string | null;
-    slug: Slug | null;
+    slug: Slug;
   } | null;
-  featured: boolean | null;
+  featured: true;
 }>;
 // Variable: morePostsQuery
 // Query: *[_type == "post" && _id != $skip && defined(slug.current)] | order(date desc, _updatedAt desc) [0...$limit] {      _id,  _type,  _updatedAt,  "status": select(_originalId in path("drafts.**") => "draft", "published"),  "title": coalesce(title, "Untitled"),  "slug": slug.current,  excerpt,  coverImage{    ...,    "asset": asset{    _ref,    _type,    _type == 'reference' => @->{      url,          mimeType,          metadata {              lqip,              dimensions {                width,                height,                aspectRatio              }      }    },      }  },  "date": coalesce(date, _updatedAt),  "author": author->{firstName, lastName, picture},  "category": category->{    name,    slug  },  "featured": featured,  }
@@ -1734,8 +1476,8 @@ export type MorePostsQueryResult = Array<{
   _type: "post";
   _updatedAt: string;
   status: "draft" | "published";
-  title: string | "Untitled";
-  slug: string | null;
+  title: string;
+  slug: string;
   excerpt: string | null;
   coverImage: {
     asset: {
@@ -1746,21 +1488,22 @@ export type MorePostsQueryResult = Array<{
       metadata: {
         lqip: string | null;
         dimensions: {
-          width: number | null;
-          height: number | null;
-          aspectRatio: number | null;
+          width: number;
+          height: number;
+          aspectRatio: number;
         } | null;
       } | null;
     } | null;
+    media?: unknown;
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
     alt?: string;
     _type: "image";
-  } | null;
+  };
   date: string;
   author: {
-    firstName: string | null;
-    lastName: string | null;
+    firstName: string;
+    lastName: string;
     picture: {
       asset?: {
         _ref: string;
@@ -1768,6 +1511,7 @@ export type MorePostsQueryResult = Array<{
         _weak?: boolean;
         [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
       };
+      media?: unknown;
       hotspot?: SanityImageHotspot;
       crop?: SanityImageCrop;
       alt?: string;
@@ -1776,19 +1520,19 @@ export type MorePostsQueryResult = Array<{
   } | null;
   category: {
     name: string | null;
-    slug: Slug | null;
+    slug: Slug;
   } | null;
   featured: boolean | null;
 }>;
 // Variable: muralMediaQuery
-// Query: *[    _type == "post" &&     defined(slug.current) &&     _id != $skip &&    category->slug.current in ["mural-media", "iron-ridge-mural"]  ] {      _id,  _type,  _updatedAt,  "status": select(_originalId in path("drafts.**") => "draft", "published"),  "title": coalesce(title, "Untitled"),  "slug": slug.current,  excerpt,  coverImage{    ...,    "asset": asset{    _ref,    _type,    _type == 'reference' => @->{      url,          mimeType,          metadata {              lqip,              dimensions {                width,                height,                aspectRatio              }      }    },      }  },  "date": coalesce(date, _updatedAt),  "author": author->{firstName, lastName, picture},  "category": category->{    name,    slug  },  "featured": featured,  }
+// Query: *[    _type == "post" &&     defined(slug.current) &&     _id != $skip &&    category._ref in *[_type == "category" && slug.current in ["mural-media", "iron-ridge-mural"]]._id  ] {      _id,  _type,  _updatedAt,  "status": select(_originalId in path("drafts.**") => "draft", "published"),  "title": coalesce(title, "Untitled"),  "slug": slug.current,  excerpt,  coverImage{    ...,    "asset": asset{    _ref,    _type,    _type == 'reference' => @->{      url,          mimeType,          metadata {              lqip,              dimensions {                width,                height,                aspectRatio              }      }    },      }  },  "date": coalesce(date, _updatedAt),  "author": author->{firstName, lastName, picture},  "category": category->{    name,    slug  },  "featured": featured,  }
 export type MuralMediaQueryResult = Array<{
   _id: string;
   _type: "post";
   _updatedAt: string;
   status: "draft" | "published";
-  title: string | "Untitled";
-  slug: string | null;
+  title: string;
+  slug: string;
   excerpt: string | null;
   coverImage: {
     asset: {
@@ -1799,21 +1543,22 @@ export type MuralMediaQueryResult = Array<{
       metadata: {
         lqip: string | null;
         dimensions: {
-          width: number | null;
-          height: number | null;
-          aspectRatio: number | null;
+          width: number;
+          height: number;
+          aspectRatio: number;
         } | null;
       } | null;
     } | null;
+    media?: unknown;
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
     alt?: string;
     _type: "image";
-  } | null;
+  };
   date: string;
   author: {
-    firstName: string | null;
-    lastName: string | null;
+    firstName: string;
+    lastName: string;
     picture: {
       asset?: {
         _ref: string;
@@ -1821,6 +1566,7 @@ export type MuralMediaQueryResult = Array<{
         _weak?: boolean;
         [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
       };
+      media?: unknown;
       hotspot?: SanityImageHotspot;
       crop?: SanityImageCrop;
       alt?: string;
@@ -1829,7 +1575,7 @@ export type MuralMediaQueryResult = Array<{
   } | null;
   category: {
     name: string | null;
-    slug: Slug | null;
+    slug: Slug;
   } | null;
   featured: boolean | null;
 }>;
@@ -1840,8 +1586,8 @@ export type PostQueryResult = {
   _type: "post";
   _updatedAt: string;
   status: "draft" | "published";
-  title: string | "Untitled";
-  slug: string | null;
+  title: string;
+  slug: string;
   excerpt: string | null;
   coverImage: {
     asset: {
@@ -1852,21 +1598,22 @@ export type PostQueryResult = {
       metadata: {
         lqip: string | null;
         dimensions: {
-          width: number | null;
-          height: number | null;
-          aspectRatio: number | null;
+          width: number;
+          height: number;
+          aspectRatio: number;
         } | null;
       } | null;
     } | null;
+    media?: unknown;
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
     alt?: string;
     _type: "image";
-  } | null;
+  };
   date: string;
   author: {
-    firstName: string | null;
-    lastName: string | null;
+    firstName: string;
+    lastName: string;
     picture: {
       asset?: {
         _ref: string;
@@ -1874,6 +1621,7 @@ export type PostQueryResult = {
         _weak?: boolean;
         [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
       };
+      media?: unknown;
       hotspot?: SanityImageHotspot;
       crop?: SanityImageCrop;
       alt?: string;
@@ -1882,7 +1630,7 @@ export type PostQueryResult = {
   } | null;
   category: {
     name: string | null;
-    slug: Slug | null;
+    slug: Slug;
   } | null;
   featured: boolean | null;
   bodyText: string;
@@ -1890,97 +1638,7 @@ export type PostQueryResult = {
     | {
         _key: string;
         _type: "acknowledgement";
-        content?: Array<{
-          children?: Array<{
-            marks?: Array<string>;
-            text?: string;
-            _type: "span";
-            _key: string;
-          }>;
-          style?:
-            | "blockquote"
-            | "h1"
-            | "h2"
-            | "h3"
-            | "h4"
-            | "h5"
-            | "h6"
-            | "normal";
-          listItem?: "bullet" | "number";
-          markDefs?: Array<
-            | {
-                citation?: {
-                  _ref: string;
-                  _type: "reference";
-                  _weak?: boolean;
-                  [internalGroqTypeReferenceTo]?: "source";
-                };
-                _type: "citation";
-                _key: string;
-              }
-            | {
-                linkType?:
-                  | "href"
-                  | "mail"
-                  | "project"
-                  | "resourcePage"
-                  | "staticpage";
-                href?: string;
-                staticpage?: "/" | "/about" | "/contact" | "/projects";
-                project?: {
-                  _ref: string;
-                  _type: "reference";
-                  _weak?: boolean;
-                  [internalGroqTypeReferenceTo]?: "post";
-                };
-                resourcePage?: {
-                  _ref: string;
-                  _type: "reference";
-                  _weak?: boolean;
-                  [internalGroqTypeReferenceTo]?: "resourcePage";
-                };
-                mail?: string;
-                openInNewTab?: boolean;
-                _type: "link";
-                _key: string;
-              }
-          >;
-          level?: number;
-          _type: "block";
-          _key: string;
-        }>;
-      }
-    | {
-        title?: string;
         content?: BlockContent;
-        image?: {
-          asset?: {
-            _ref: string;
-            _type: "reference";
-            _weak?: boolean;
-            [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
-          };
-          hotspot?: SanityImageHotspot;
-          crop?: SanityImageCrop;
-          alt?: string;
-          _type: "image";
-        };
-        _type: "book";
-        _key: string;
-      }
-    | {
-        title?: string;
-        slug?: Slug;
-        content?: BlockContent;
-        books?: Array<{
-          _ref: string;
-          _type: "reference";
-          _weak?: boolean;
-          _key: string;
-          [internalGroqTypeReferenceTo]?: "book";
-        }>;
-        _type: "books";
-        _key: string;
       }
     | {
         _key: string;
@@ -1997,8 +1655,8 @@ export type PostQueryResult = {
             metadata: {
               lqip: string | null;
               dimensions: {
-                width: number | null;
-                height: number | null;
+                width: number;
+                height: number;
               } | null;
             } | null;
           } | null;
@@ -2019,12 +1677,13 @@ export type PostQueryResult = {
             metadata: {
               lqip: string | null;
               dimensions: {
-                width: number | null;
-                height: number | null;
-                aspectRatio: number | null;
+                width: number;
+                height: number;
+                aspectRatio: number;
               } | null;
             } | null;
           } | null;
+          media?: unknown;
           hotspot?: SanityImageHotspot;
           crop?: SanityImageCrop;
           alt?: string;
@@ -2104,12 +1763,13 @@ export type PostQueryResult = {
             metadata: {
               lqip: string | null;
               dimensions: {
-                width: number | null;
-                height: number | null;
-                aspectRatio: number | null;
+                width: number;
+                height: number;
+                aspectRatio: number;
               } | null;
             } | null;
           } | null;
+          media?: unknown;
           hotspot?: SanityImageHotspot;
           crop?: SanityImageCrop;
           alt?: string;
@@ -2173,17 +1833,18 @@ export type PostQueryResult = {
         alignment: "left" | "right" | null;
         width?: "large" | "medium" | "small";
       }
+    | unknown
   > | null;
 } | null;
 // Variable: postPagesSlugs
 // Query: *[_type == "post" && defined(slug.current)]  {"slug": slug.current}
 export type PostPagesSlugsResult = Array<{
-  slug: string | null;
+  slug: string;
 }>;
 // Variable: resourcePagesSlugs
 // Query: *[_type == "resourcePage" && defined(slug.current)]  {"slug": slug.current}
 export type ResourcePagesSlugsResult = Array<{
-  slug: string | null;
+  slug: string;
 }>;
 
 // Query TypeMap
@@ -2195,12 +1856,12 @@ declare module "@sanity/client" {
     '\n  *[_type == "contactPage"][0] {\n    ...,\n    title,\n    description,\n    "content": content[]{\n      ...,\n      markDefs[]{\n        ...,\n        \n  _type == "link" => {\n    "resourcePage": resourcePage->slug.current,\n    "project": post->slug.current,\n    "href": href,\n    "staticpage": staticpage,\n    "mail": mail,\n    "openInNewTab": openInNewTab\n  }\n,\n        \n  _type == "citation" => {\n    ...,\n    citation-> {\n      ...,\n      _id,\n      citationNumber,\n      title\n    }\n  }\n,\n      }\n    },\n    image {\n      \n  ...,\n  "asset": asset {\n    _ref,\n    _type,\n    _type == \'reference\' => @-> {\n      url,\n      mimeType,\n      metadata {\n        lqip,\n        dimensions {\n          width,\n          height,\n          aspectRatio\n        }\n      }\n    }\n  }\n\n    }\n  }\n': ContactPageQueryResult;
     '\n  *[_type == "homePageSingleton"][0] {\n    "hero": hero[0] {\n      _type,\n      hero {\n        type,\n        fullWidth {\n          title,\n          tagline,\n          image {\n            \n  ...,\n  "asset": asset {\n    _ref,\n    _type,\n    _type == \'reference\' => @-> {\n      url,\n      mimeType,\n      metadata {\n        lqip,\n        dimensions {\n          width,\n          height,\n          aspectRatio\n        }\n      }\n    }\n  }\n\n          }\n        },\n        halfWidth {\n          title,\n          tagline,\n          image {\n            \n  ...,\n  "asset": asset {\n    _ref,\n    _type,\n    _type == \'reference\' => @-> {\n      url,\n      mimeType,\n      metadata {\n        lqip,\n        dimensions {\n          width,\n          height,\n          aspectRatio\n        }\n      }\n    }\n  }\n\n          }\n        },\n        video {\n          title,\n          tagline,\n          thumbnail {\n            \n  ...,\n  "asset": asset {\n    _ref,\n    _type,\n    _type == \'reference\' => @-> {\n      url,\n      mimeType,\n      metadata {\n        lqip,\n        dimensions {\n          width,\n          height,\n          aspectRatio\n        }\n      }\n    }\n  }\n\n          }\n        }\n      }\n    },\n    "carouselOne": carouselOne {\n      ...,\n        _type,\n        size,\n        indicators,\n        images[]{\n      asset->{\n        _id,\n        url,\n        mimeType,\n        metadata {\n          lqip,\n          dimensions {\n            width,\n            height\n          }\n        }\n      },\n      alt\n    },\n    },\n    "historicalFacts": historicalFacts[]-> {\n      _id,\n      year,\n      title,\n      snippet\n    }\n  }\n': HomePageSingletonQueryResult;
     '\n  *[_type == \'resourcePage\' && slug.current == $slug][0]{\n    _id,\n    _type,\n    name,\n    slug,\n    heading,\n    subheading,\n    "pageBuilder": pageBuilder[]{\n      ...,\n      _type == "callToAction" => {\n        \n  link {\n      ...,\n      \n  _type == "link" => {\n    "resourcePage": resourcePage->slug.current,\n    "project": post->slug.current,\n    "href": href,\n    "staticpage": staticpage,\n    "mail": mail,\n    "openInNewTab": openInNewTab\n  }\n\n      }\n,\n      },\n      _type == "infoSection" => {\n        content[]{\n          ...,\n          markDefs[]{\n            ...,\n            \n  _type == "link" => {\n    "resourcePage": resourcePage->slug.current,\n    "project": post->slug.current,\n    "href": href,\n    "staticpage": staticpage,\n    "mail": mail,\n    "openInNewTab": openInNewTab\n  }\n,\n            \n  _type == "citation" => {\n    ...,\n    citation-> {\n      ...,\n      _id,\n      citationNumber,\n      title\n    }\n  }\n,\n          }\n        }\n      },\n      _type == "sourceGroup" => {\n        ...,\n        sources[]->{\n          ...,\n          _type == "source" => {\n            ...,\n          }\n        }\n      },\n      _type == "indigenousTranslationBlock" => {\n        _type,\n        _key,\n        heading,\n        description,\n        translations[]-> {\n          _type,\n          languageGroup {\n            name,\n            nativeName,\n            meaning,\n            translator\n          },\n          translations[] {\n            english,\n            indigenous\n          }\n        }\n      },\n    },\n  }\n': GetResourcePageQueryResult;
-    '\n  *[\n    _type == "resourcePage" || \n    _type == "post" || \n    _type == "aboutPage" ||\n    _type == "contactPage" ||\n    _type == "homePageSingleton" ||\n    _type == "projectPage"\n  ] | order(_type asc) {\n    _type == "homePageSingleton" => {\n      "slug": "",\n      "_type": _type,\n      "_updatedAt": _updatedAt\n    },\n    _type == "aboutPage" => {\n      "slug": "about",\n      "_type": _type,\n      "_updatedAt": _updatedAt\n    },\n    _type == "contactPage" => {\n      "slug": "contact",\n      "_type": _type,\n      "_updatedAt": _updatedAt\n    },\n    _type == "projectPage" => {\n      "slug": "projects",\n      "_type": _type,\n      "_updatedAt": _updatedAt\n    },\n    _type in ["resourcePage", "post"] => {\n      "slug": slug.current,\n      "_type": _type,\n      "_updatedAt": _updatedAt\n    }\n  }\n': SitemapDataResult;
+    '\n  *[\n    _type == "resourcePage" || \n    _type == "post" || \n    _type == "aboutPage" ||\n    _type == "contactPage" ||\n    _type == "homePageSingleton"\n  ] | order(_type asc) {\n    _type == "homePageSingleton" => {\n      "slug": "",\n      "_type": _type,\n      "_updatedAt": _updatedAt\n    },\n    _type == "aboutPage" => {\n      "slug": "about",\n      "_type": _type,\n      "_updatedAt": _updatedAt\n    },\n    _type == "contactPage" => {\n      "slug": "contact",\n      "_type": _type,\n      "_updatedAt": _updatedAt\n    },\n    _type in ["resourcePage", "post"] => {\n      "slug": slug.current,\n      "_type": _type,\n      "_updatedAt": _updatedAt\n    }\n  }\n': SitemapDataResult;
     '\n  *[_type == "books" && defined(slug.current == "all-books") ] {\n    title,\n    content[],\n    "books": books[]->{\n      ...,\n      image{\n        alt,\n        "asset": asset{\n          _ref,\n          _type == \'reference\' => @-> {\n      url,\n      metadata {\n        dimensions {\n          width,\n          height,\n          aspectRatio\n        }\n      }\n    }\n        }\n      }\n    }\n  }\n': AllBooksQueryResult;
     '\n  *[_type == "post" && defined(slug.current)] | order(date desc, _updatedAt desc) {\n    \n  _id,\n  _type,\n  _updatedAt,\n  "status": select(_originalId in path("drafts.**") => "draft", "published"),\n  "title": coalesce(title, "Untitled"),\n  "slug": slug.current,\n  excerpt,\n  coverImage{\n    ...,\n    "asset": asset{\n    _ref,\n    _type,\n    _type == \'reference\' => @->{\n      url,\n          mimeType,\n          metadata {\n              lqip,\n              dimensions {\n                width,\n                height,\n                aspectRatio\n              }\n      }\n    },\n    \n  }\n  },\n  "date": coalesce(date, _updatedAt),\n  "author": author->{firstName, lastName, picture},\n  "category": category->{\n    name,\n    slug\n  },\n  "featured": featured,\n\n  }\n': AllPostsQueryResult;
     '\n  *[_type == "post" && featured == true && defined(slug.current)] | order(date desc, _updatedAt desc) {\n    \n  _id,\n  _type,\n  _updatedAt,\n  "status": select(_originalId in path("drafts.**") => "draft", "published"),\n  "title": coalesce(title, "Untitled"),\n  "slug": slug.current,\n  excerpt,\n  coverImage{\n    ...,\n    "asset": asset{\n    _ref,\n    _type,\n    _type == \'reference\' => @->{\n      url,\n          mimeType,\n          metadata {\n              lqip,\n              dimensions {\n                width,\n                height,\n                aspectRatio\n              }\n      }\n    },\n    \n  }\n  },\n  "date": coalesce(date, _updatedAt),\n  "author": author->{firstName, lastName, picture},\n  "category": category->{\n    name,\n    slug\n  },\n  "featured": featured,\n\n  }\n': FeaturedPostsQueryResult;
     '\n  *[_type == "post" && _id != $skip && defined(slug.current)] | order(date desc, _updatedAt desc) [0...$limit] {\n    \n  _id,\n  _type,\n  _updatedAt,\n  "status": select(_originalId in path("drafts.**") => "draft", "published"),\n  "title": coalesce(title, "Untitled"),\n  "slug": slug.current,\n  excerpt,\n  coverImage{\n    ...,\n    "asset": asset{\n    _ref,\n    _type,\n    _type == \'reference\' => @->{\n      url,\n          mimeType,\n          metadata {\n              lqip,\n              dimensions {\n                width,\n                height,\n                aspectRatio\n              }\n      }\n    },\n    \n  }\n  },\n  "date": coalesce(date, _updatedAt),\n  "author": author->{firstName, lastName, picture},\n  "category": category->{\n    name,\n    slug\n  },\n  "featured": featured,\n\n  }\n': MorePostsQueryResult;
-    '\n  *[\n    _type == "post" && \n    defined(slug.current) && \n    _id != $skip &&\n    category->slug.current in ["mural-media", "iron-ridge-mural"]\n  ] {\n    \n  _id,\n  _type,\n  _updatedAt,\n  "status": select(_originalId in path("drafts.**") => "draft", "published"),\n  "title": coalesce(title, "Untitled"),\n  "slug": slug.current,\n  excerpt,\n  coverImage{\n    ...,\n    "asset": asset{\n    _ref,\n    _type,\n    _type == \'reference\' => @->{\n      url,\n          mimeType,\n          metadata {\n              lqip,\n              dimensions {\n                width,\n                height,\n                aspectRatio\n              }\n      }\n    },\n    \n  }\n  },\n  "date": coalesce(date, _updatedAt),\n  "author": author->{firstName, lastName, picture},\n  "category": category->{\n    name,\n    slug\n  },\n  "featured": featured,\n\n  }\n': MuralMediaQueryResult;
+    '\n  *[\n    _type == "post" && \n    defined(slug.current) && \n    _id != $skip &&\n    category._ref in *[_type == "category" && slug.current in ["mural-media", "iron-ridge-mural"]]._id\n  ] {\n    \n  _id,\n  _type,\n  _updatedAt,\n  "status": select(_originalId in path("drafts.**") => "draft", "published"),\n  "title": coalesce(title, "Untitled"),\n  "slug": slug.current,\n  excerpt,\n  coverImage{\n    ...,\n    "asset": asset{\n    _ref,\n    _type,\n    _type == \'reference\' => @->{\n      url,\n          mimeType,\n          metadata {\n              lqip,\n              dimensions {\n                width,\n                height,\n                aspectRatio\n              }\n      }\n    },\n    \n  }\n  },\n  "date": coalesce(date, _updatedAt),\n  "author": author->{firstName, lastName, picture},\n  "category": category->{\n    name,\n    slug\n  },\n  "featured": featured,\n\n  }\n': MuralMediaQueryResult;
     '\n  *[_type == "post" && slug.current == $slug] [0] {\n    \n  _id,\n  _type,\n  _updatedAt,\n  "status": select(_originalId in path("drafts.**") => "draft", "published"),\n  "title": coalesce(title, "Untitled"),\n  "slug": slug.current,\n  excerpt,\n  coverImage{\n    ...,\n    "asset": asset{\n    _ref,\n    _type,\n    _type == \'reference\' => @->{\n      url,\n          mimeType,\n          metadata {\n              lqip,\n              dimensions {\n                width,\n                height,\n                aspectRatio\n              }\n      }\n    },\n    \n  }\n  },\n  "date": coalesce(date, _updatedAt),\n  "author": author->{firstName, lastName, picture},\n  "category": category->{\n    name,\n    slug\n  },\n  "featured": featured,\n\n    // Calculate everything in one step\n    "bodyText": array::join([\n      coalesce(pt::text(modules[_type == "moduleBlock"][].content[]), ""),\n      coalesce(pt::text(modules[_type == "textWrapImage"][].content[]), "")\n    ], " "),\n  modules[]{\n      ...,\n      _type == "moduleBlock" => {\n        _type,\n        content[]{\n          ...,\n          markDefs[]{\n            ...,\n            \n  _type == "link" => {\n    "resourcePage": resourcePage->slug.current,\n    "project": post->slug.current,\n    "href": href,\n    "staticpage": staticpage,\n    "mail": mail,\n    "openInNewTab": openInNewTab\n  }\n,\n            \n  _type == "citation" => {\n    ...,\n    citation-> {\n      ...,\n      _id,\n      citationNumber,\n      title\n    }\n  }\n,\n          }\n        }\n      },\n      _type == "fullWidthImage" => {\n        _type,\n        caption,\n        image{\n          \n  ...,\n  "asset": asset {\n    _ref,\n    _type,\n    _type == \'reference\' => @-> {\n      url,\n      mimeType,\n      metadata {\n        lqip,\n        dimensions {\n          width,\n          height,\n          aspectRatio\n        }\n      }\n    }\n  }\n\n        },\n      },\n      _type == "textWrapImage" => {\n        _type,\n        content[]{\n          ...,\n          markDefs[]{\n            ...,\n            \n  _type == "link" => {\n    "resourcePage": resourcePage->slug.current,\n    "project": post->slug.current,\n    "href": href,\n    "staticpage": staticpage,\n    "mail": mail,\n    "openInNewTab": openInNewTab\n  }\n,\n            \n  _type == "citation" => {\n    ...,\n    citation-> {\n      ...,\n      _id,\n      citationNumber,\n      title\n    }\n  }\n,\n          }\n        },\n        alignment,\n        image{\n          \n  ...,\n  "asset": asset {\n    _ref,\n    _type,\n    _type == \'reference\' => @-> {\n      url,\n      mimeType,\n      metadata {\n        lqip,\n        dimensions {\n          width,\n          height,\n          aspectRatio\n        }\n      }\n    }\n  }\n\n        },\n      },\n      _type == "carouselOne" => {\n        ...,\n        _type,\n        size,\n        indicators,\n        images[]{\n      asset->{\n        _id,\n        url,\n        mimeType,\n        metadata {\n          lqip,\n          dimensions {\n            width,\n            height\n          }\n        }\n      },\n      alt\n    },\n\n      },\n      }\n      }\n    \n  \n': PostQueryResult;
     '\n  *[_type == "post" && defined(slug.current)]\n  {"slug": slug.current}\n': PostPagesSlugsResult;
     '\n  *[_type == "resourcePage" && defined(slug.current)]\n  {"slug": slug.current}\n': ResourcePagesSlugsResult;
