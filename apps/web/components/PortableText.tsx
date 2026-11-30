@@ -25,15 +25,16 @@ export default function CustomPortableText({
 }) {
   const components: PortableTextComponents = {
     block: {
-      h1: ({ children, value }) => (
+      h1: ({ children, value: block }) => (
         // Add an anchor to the h1
         <h1 className="group relative">
           {children}
           <a
             className="absolute top-0 bottom-0 left-0 -ml-6 flex items-center opacity-0 transition-opacity group-hover:opacity-100"
-            href={`#${value?._key}`}
+            href={`#${block._key}`}
           >
             <svg
+              aria-hidden="true"
               className="h-4 w-4"
               fill="none"
               stroke="currentColor"
@@ -47,19 +48,21 @@ export default function CustomPortableText({
                 strokeWidth={2}
               />
             </svg>
+            <span className="sr-only">Link to this heading</span>
           </a>
         </h1>
       ),
-      h2: ({ children, value }) => {
+      h2: ({ children, value: block }) => {
         // Add an anchor to the h2
         return (
           <h2 className="group relative">
             {children}
             <a
               className="absolute top-0 bottom-0 left-0 -ml-6 flex items-center opacity-0 transition-opacity group-hover:opacity-100"
-              href={`#${value?._key}`}
+              href={`#${block._key}`}
             >
               <svg
+                aria-hidden="true"
                 className="h-4 w-4"
                 fill="none"
                 stroke="currentColor"
@@ -73,6 +76,7 @@ export default function CustomPortableText({
                   strokeWidth={2}
                 />
               </svg>
+              <span className="sr-only">Link to this heading</span>
             </a>
           </h2>
         );

@@ -12,20 +12,20 @@ import type { GetResourcePageQueryResult } from "@/sanity.types";
 
 type ResourcePage = StegaBranded<GetResourcePageQueryResult>;
 
-type PageBuilderPageProps = {
+interface PageBuilderPageProps {
   page: ResourcePage;
-};
+}
 
-type PageBuilderSection = {
+interface PageBuilderSection {
   _key: string;
   _type: string;
-};
+}
 
-type PageData = {
+interface PageData {
   _id: string;
   _type: string;
   pageBuilder?: PageBuilderSection[];
-};
+}
 
 /**
  * The PageBuilder component is used to render the blocks from the `pageBuilder` field in the Page type in your Sanity Studio.
@@ -46,7 +46,7 @@ function renderSections(
         path: "pageBuilder",
       }).toString()}
     >
-      {pageBuilderSections.map((block: any, index: number) => (
+      {pageBuilderSections.map((block, index) => (
         <BlockRenderer
           block={block}
           index={index}

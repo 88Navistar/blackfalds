@@ -1,3 +1,4 @@
+import type { StegaBranded } from "@sanity/client/stega";
 import { useEffect } from "react";
 import {
   Table,
@@ -7,23 +8,25 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import type { Source, SourceGroup as SourceGroupType } from "@/sanity.types";
+import type { GetResourcePageQueryResult } from "@/sanity.types";
 
-type SourceGroupProps = {
-  sourceGroup: SourceGroupType;
-  block: any;
+type PageBuilderBlock = NonNullable<
+  NonNullable<GetResourcePageQueryResult>["pageBuilder"]
+>[number];
+
+interface SourceGroupProps {
+  block: StegaBranded<Extract<PageBuilderBlock, { _type: "sourceGroup" }>>;
   index: number;
-};
+}
 
-export default function SourceGroup({ block, index }: SourceGroupProps) {
+export default function SourceGroup({ block }: SourceGroupProps) {
   useEffect(() => {
-    // Get the hash from the URL
-    const hash = window.location.hash;
+    // Citation links point at #citation-<id>; scroll to and highlight that row.
+    const { hash } = window.location;
     if (hash) {
-      // Remove the '#' prefix
-      const citationId = hash.slice(1);
-      // Find the element
-      const element = document.getElementById(citationId);
+      const element = document.querySelector<HTMLElement>(
+        `#${CSS.escape(hash.slice(1))}`
+      );
       if (element) {
         // Scroll to the element with a slight delay to ensure rendering
         setTimeout(() => {
@@ -51,7 +54,7 @@ export default function SourceGroup({ block, index }: SourceGroupProps) {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {block.sources.map((source: Source, index: number) => (
+          {(block.sources ?? []).filter(Boolean).map((source, index) => (
             <TableRow
               className={`${index % 2 === 0 ? "bg-muted/50" : "bg-background"} transition-colors duration-300`}
               id={`citation-${source._id}`}

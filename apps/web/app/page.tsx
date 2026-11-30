@@ -65,11 +65,11 @@ async function CachedHomePage({ perspective, stega }: DynamicFetchOptions) {
       />
       <div className="min-h-dvh">
         <HeroSection hero={homePage.hero} />
-        {homePage.carouselOne && (
+        {homePage.carouselOne ? (
           <div className="bg-gold-200 dark:bg-gold-800 w-full py-4">
             <CarouselOne block={homePage.carouselOne} />
           </div>
-        )}
+        ) : null}
         {homePage.historicalFacts && homePage.historicalFacts.length > 0 && (
           <section className="py-12">
             <HistoricalTimeline

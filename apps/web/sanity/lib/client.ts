@@ -12,7 +12,7 @@ export const client = createClient({
     studioUrl,
     // Set logger to 'console' for more verbose logging
     // logger: console,
-    filter: (props: any) => {
+    filter: (props) => {
       if (props.sourcePath.at(-1) === "title") {
         return true;
       }

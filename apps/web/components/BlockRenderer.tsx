@@ -7,23 +7,24 @@ import { dataAttr } from "@/sanity/lib/utils";
 
 import IndigenousTranslationBlock from "./IndigenousTranslationBlock";
 
-type BlocksType = {
-  [key: string]: React.FC<any>;
-};
+// Each block component takes its own block type (CallToAction, InfoSection,
+// ...), which this map can't express without casts at every call site.
+// biome-ignore lint/suspicious/noExplicitAny: heterogeneous component map
+type BlockComponent = React.FC<any>;
 
-type BlockType = {
-  _type: string;
+interface BlockType {
   _key: string;
-};
+  _type: string;
+}
 
-type BlockProps = {
-  index: number;
+interface BlockProps {
   block: BlockType;
+  index: number;
   pageId: string;
   pageType: string;
-};
+}
 
-const Blocks: BlocksType = {
+const Blocks: Record<string, BlockComponent> = {
   callToAction: Cta,
   infoSection: Info,
   sourceGroup: SourceGroup,

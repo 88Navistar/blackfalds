@@ -1,4 +1,9 @@
+import type { BlockAnnotationProps } from "sanity";
 import { defineField, defineType } from "sanity";
+
+interface CitationValue {
+  citation?: { citationNumber?: number };
+}
 
 export const citationMark = defineType({
   name: "citationMark",
@@ -13,11 +18,11 @@ export const citationMark = defineType({
     }),
   ],
   components: {
-    annotation: ({ value, children }: { value: any; children: any }) => (
+    annotation: ({ value, children }: BlockAnnotationProps) => (
       <span className="inline-flex items-baseline">
         {children}
         <sup className="ml-0.5 text-sm text-stone-500">
-          [{value?.citation?.citationNumber}]
+          [{(value as CitationValue).citation?.citationNumber}]
         </sup>
       </span>
     ),

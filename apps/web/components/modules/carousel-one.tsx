@@ -31,6 +31,7 @@ type CarouselSize = keyof typeof CAROUSEL_SIZES;
 
 // The image shape projected by the carouselOne queries (home page and post modules).
 interface CarouselImage {
+  _key: string;
   alt?: string | null;
   asset?: {
     _id?: string;
@@ -69,7 +70,7 @@ export default function CarouselOne({ block }: { block: Carousel1Props }) {
         {images && images.length > 0 && (
           <Carousel className="">
             <CarouselContent className="">
-              {images.map((image, index) => {
+              {images.map((image) => {
                 const width = image.asset?.metadata?.dimensions?.width || 1200;
                 const height = image.asset?.metadata?.dimensions?.height || 800;
                 const aspectRatio = `${width} / ${height}`;
@@ -77,34 +78,32 @@ export default function CarouselOne({ block }: { block: Carousel1Props }) {
                 return (
                   <CarouselItem
                     className={CAROUSEL_SIZES[carouselSize]}
-                    key={`${index}-${image.alt}`}
+                    key={image._key}
                   >
-                    {image && (
-                      <div className="space-y-2">
-                        <div
-                          className={cn(
-                            "relative mx-auto w-full overflow-hidden rounded-lg"
-                          )}
-                          style={{ aspectRatio }}
-                        >
-                          <Image
-                            alt={image.alt || ""}
-                            blurDataURL={image.asset?.metadata?.lqip || ""}
-                            className="object-cover"
-                            fill
-                            placeholder="blur"
-                            quality={90}
-                            sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-                            src={urlFor(image)?.url() || ""}
-                          />
-                        </div>
-                        {image.alt && (
-                          <p className="prose-sm prose-stone dark:prose-invert text-center">
-                            {image.alt}
-                          </p>
+                    <div className="space-y-2">
+                      <div
+                        className={cn(
+                          "relative mx-auto w-full overflow-hidden rounded-lg"
                         )}
+                        style={{ aspectRatio }}
+                      >
+                        <Image
+                          alt={image.alt || ""}
+                          blurDataURL={image.asset?.metadata?.lqip || ""}
+                          className="object-cover"
+                          fill
+                          placeholder="blur"
+                          quality={90}
+                          sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+                          src={urlFor(image).url()}
+                        />
                       </div>
-                    )}
+                      {image.alt ? (
+                        <p className="prose-sm prose-stone dark:prose-invert text-center">
+                          {image.alt}
+                        </p>
+                      ) : null}
+                    </div>
                   </CarouselItem>
                 );
               })}

@@ -70,7 +70,10 @@ export const settings = defineType({
           type: "string",
           validation: (rule) =>
             rule.custom((alt, context) => {
-              if ((context.document?.ogImage as any)?.asset?._ref && !alt) {
+              const ogImage = context.document?.ogImage as
+                | { asset?: { _ref?: string } }
+                | undefined;
+              if (ogImage?.asset?._ref && !alt) {
                 return "Required";
               }
               return true;

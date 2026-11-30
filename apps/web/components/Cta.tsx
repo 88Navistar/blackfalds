@@ -3,10 +3,10 @@ import { Suspense } from "react";
 import ResolvedLink from "@/components/ResolvedLink";
 import type { CallToAction } from "@/sanity.types";
 
-type CtaProps = {
+interface CtaProps {
   block: CallToAction;
   index: number;
-};
+}
 
 export default function CTA({ block }: CtaProps) {
   return (

@@ -94,12 +94,12 @@ export default async function RootLayout({
           <section className="min-h-screen pt-24">
             {/* Renders the toasts from app/client-utils.ts and DraftModeToast. */}
             <Toaster />
-            {isDraftMode && (
+            {isDraftMode ? (
               <>
                 <DraftModeToast />
                 <VisualEditing />
               </>
-            )}
+            ) : null}
             {/* Keeps cached Sanity content fresh. Render exactly once. */}
             <SanityLive includeDrafts={isDraftMode} onError={handleError} />
 

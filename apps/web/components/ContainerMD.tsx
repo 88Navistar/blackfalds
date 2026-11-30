@@ -1,10 +1,6 @@
 import { cn } from "@/lib/utils";
 
-interface ContainerMDProps {
-  children?: React.ReactNode;
-  className?: string;
-  props?: any;
-}
+type ContainerMDProps = React.ComponentPropsWithoutRef<"div">;
 export function ContainerMD({
   className,
   children,

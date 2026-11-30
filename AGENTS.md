@@ -74,4 +74,5 @@ Use `motion` and import from `motion/react`; `framer-motion` is its old name. Th
 
 - **Linting.** Biome via Ultracite. The root `biome.jsonc` extends the Ultracite core and React presets; `apps/web/biome.jsonc` adds the Next preset. Don't add ESLint or Prettier.
 - **Backlog override.** A backlog override in `biome.jsonc` demotes violations that predate the switch to warnings. Fix them when you touch a file, and remove rules from the list as they reach zero.
+- **No incremental type checking.** `incremental` is off in `packages/typescript-config/nextjs.json`: TypeScript 7's incremental cache missed changes to the global `SanityQueries` map in `sanity.types.ts` and reported stale errors. A full check takes about a second. If you ever see query results typed as `{}`, delete any `tsconfig.tsbuildinfo`.
 - **TypeScript 7.** This is the native compiler. `next build` type-checks, and type errors fail the build.

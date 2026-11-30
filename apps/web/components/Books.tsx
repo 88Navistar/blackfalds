@@ -42,7 +42,7 @@ const BookItem = ({ book }: { book: BookItemProps }) => {
 
         <CardContent>
           <div className="prose-sm prose-stone dark:prose-invert prose-p:text-sm prose-p:leading-tight">
-            {book.content && <CustomPortableText value={book.content} />}
+            {book.content ? <CustomPortableText value={book.content} /> : null}
           </div>
         </CardContent>
       </div>
@@ -58,13 +58,13 @@ const BooksSection = ({ data }: { data: BooksData }) => (
       </h2>
 
       <div className="mt-2 text-lg leading-8 text-stone-700 dark:text-stone-300">
-        {data.content && <CustomPortableText value={data.content} />}
+        {data.content ? <CustomPortableText value={data.content} /> : null}
       </div>
 
       <div className="mt-6 space-y-12 border-t border-stone-800 pt-6 dark:border-stone-200">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
-          {data.books?.map(
-            (book, index) => book && <BookItem book={book} key={index} />
+          {data.books?.map((book) =>
+            book ? <BookItem book={book} key={book._id} /> : null
           )}
         </div>
       </div>

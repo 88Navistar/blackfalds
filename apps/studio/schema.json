@@ -977,7 +977,7 @@
               },
               {
                 "type": "string",
-                "value": "post"
+                "value": "project"
               }
             ]
           },
