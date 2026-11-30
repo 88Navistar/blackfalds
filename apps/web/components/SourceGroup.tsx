@@ -19,6 +19,10 @@ interface SourceGroupProps {
   index: number;
 }
 
+// Full class names, so Tailwind generates them. "!" lets the tint win over the
+// row's striped background.
+const HIGHLIGHT = ["bg-lime-900/15!", "dark:bg-gold-200/15!"];
+
 export default function SourceGroup({ block }: SourceGroupProps) {
   useEffect(() => {
     // Citation links point at #citation-<id>; scroll to and highlight that row.
@@ -31,11 +35,10 @@ export default function SourceGroup({ block }: SourceGroupProps) {
         // Scroll to the element with a slight delay to ensure rendering
         setTimeout(() => {
           element.scrollIntoView({ behavior: "smooth" });
-          // Add a highlight class
-          element.classList.add("bg-pacific-7/10");
-          // Remove highlight after 2 seconds
+          // Briefly tint the row so the reader sees where they landed.
+          element.classList.add(...HIGHLIGHT);
           setTimeout(() => {
-            element.classList.remove("bg-pacific-7/10");
+            element.classList.remove(...HIGHLIGHT);
           }, 2000);
         }, 100);
       }

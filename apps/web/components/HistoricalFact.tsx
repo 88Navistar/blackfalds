@@ -29,7 +29,7 @@ export default function HistoricalFact({ fact }: HistoricalFactProps) {
       </div>
 
       {/* Timeline connector */}
-      <div className="bg-pacific-7/20 absolute top-0 left-[5.5rem] h-full w-px" />
+      <div className="dark:bg-gold-200/20 absolute top-0 left-[5.5rem] h-full w-px bg-lime-900/20" />
     </div>
   );
 }
