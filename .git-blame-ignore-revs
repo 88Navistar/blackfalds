@@ -1,0 +1,5 @@
+# Bulk formatting commits, skipped by `git blame`.
+# Enable locally with: git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# Apply `ultracite fix` (Biome formatting)
+61793b50926c0e7f7e13724fb50fcc26e280b977
