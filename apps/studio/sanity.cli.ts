@@ -19,5 +19,19 @@ export default defineCliConfig({
   deployment: {
     appId: 'wihie0asexbsp9gmrpd5t877',
     autoUpdates: true,
-  }
+  },
+  // Types for the web app's GROQ queries. Run `pnpm typegen` from the repo root:
+  // it extracts this Studio's schema to ./schema.json, then writes the types into the web app.
+  typegen: {
+    path: [
+      '../web/app/**/*.{ts,tsx}',
+      '../web/components/**/*.{ts,tsx}',
+      '../web/sanity/**/*.{ts,tsx}',
+    ],
+    schema: './schema.json',
+    generates: '../web/sanity.types.ts',
+    overloadClientMethods: true,
+    // Prettier is not used in this repo; the typegen script formats the output with Biome.
+    formatGeneratedCode: false,
+  },
 })

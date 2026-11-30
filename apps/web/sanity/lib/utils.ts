@@ -5,10 +5,17 @@ import {
   createDataAttribute,
   type CreateDataAttributeProps,
 } from "next-sanity";
-import type { Image } from "sanity";
 
 import type { Link } from "@/sanity.types";
 import { dataset, projectId, studioUrl } from "@/sanity/lib/api";
+
+// Minimal shape of a Sanity image field (replaces `Image` from the `sanity` package,
+// which the web app no longer depends on).
+type Image = {
+  asset?: { _ref?: string } | null;
+  alt?: string | null;
+  [key: string]: unknown;
+};
 const imageBuilder: ImageUrlBuilder = createImageUrlBuilder({
   projectId: projectId || "",
   dataset: dataset || "",

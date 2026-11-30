@@ -1,6 +1,5 @@
 import {CogIcon, HomeIcon, MarkerIcon, MoonIcon} from '@sanity/icons'
 import type {StructureBuilder, StructureResolver} from 'sanity/structure'
-import pluralize from 'pluralize-esm'
 
 /**
  * Structure builder is useful whenever you want to control how documents are grouped and
