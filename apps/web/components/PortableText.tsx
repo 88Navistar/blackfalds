@@ -8,8 +8,9 @@
  *
  */
 
-import type { PortableTextBlock, PortableTextComponents } from "next-sanity";
+import type { PortableTextComponents } from "next-sanity";
 import { PortableText } from "next-sanity";
+import type { ComponentProps } from "react";
 
 import ResolvedLink from "@/components/ResolvedLink";
 
@@ -20,7 +21,7 @@ export default function CustomPortableText({
   value,
 }: {
   className?: string;
-  value: PortableTextBlock[];
+  value: ComponentProps<typeof PortableText>["value"];
 }) {
   const components: PortableTextComponents = {
     block: {

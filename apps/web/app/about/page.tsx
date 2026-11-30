@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
+import { draftMode } from "next/headers";
 import { notFound } from "next/navigation";
 import Script from "next/script";
+import { Suspense } from "react";
 import type { BreadcrumbList, WithContext } from "schema-dts";
 
 import { ContainerMD } from "@/components/ContainerMD";
 import CustomPortableText from "@/components/PortableText";
-import { sanityFetch } from "@/sanity/lib/live";
+import type { DynamicFetchOptions } from "@/sanity/lib/live";
+import { getDynamicFetchOptions, sanityFetch } from "@/sanity/lib/live";
 import { aboutPageQuery } from "@/sanity/lib/queries";
-import type { AboutPageQueryResult } from "@/sanity.types";
 
 const breadcrumbListAbout: WithContext<BreadcrumbList> = {
   "@context": "https://schema.org",
@@ -41,12 +43,31 @@ export const metadata: Metadata = {
   description: "About the Blackfalds Historical Society",
 };
 export default async function AboutPage() {
-  // @ts-expect-error
-  const { data: aboutPage } = await sanityFetch<AboutPageQueryResult>({
+  const { isEnabled: isDraftMode } = await draftMode();
+  if (isDraftMode) {
+    return (
+      <Suspense fallback={<ContainerMD className="min-h-dvh py-16" />}>
+        <DynamicAboutPage />
+      </Suspense>
+    );
+  }
+  return <CachedAboutPage perspective="published" stega={false} />;
+}
+
+async function DynamicAboutPage() {
+  const { perspective, stega } = await getDynamicFetchOptions();
+  return <CachedAboutPage perspective={perspective} stega={stega} />;
+}
+
+async function CachedAboutPage({ perspective, stega }: DynamicFetchOptions) {
+  "use cache";
+  const { data: aboutPage } = await sanityFetch({
     query: aboutPageQuery,
+    perspective,
+    stega,
   });
   if (!aboutPage) {
-    return notFound();
+    notFound();
   }
   return (
     <>

@@ -1,43 +1,42 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Script from "next/script";
+import type { BreadcrumbList, WithContext } from "schema-dts";
 
 import { ContainerMD } from "@/components/ContainerMD";
 import PageBuilderPage from "@/components/PageBuilder";
-import { sanityFetch } from "@/sanity/lib/live";
+import { SITE_URL } from "@/lib/site";
+import type { DynamicFetchOptions } from "@/sanity/lib/live";
+import {
+  getDynamicFetchOptions,
+  sanityFetch,
+  sanityFetchMetadata,
+  sanityFetchStaticParams,
+} from "@/sanity/lib/live";
 import { getResourcePageQuery, resourcePagesSlugs } from "@/sanity/lib/queries";
-import type { GetResourcePageQueryResult } from "@/sanity.types";
 
-type Props = {
+interface Props {
   params: Promise<{ slug: string }>;
-};
-
-/**
- * Generate the static params for the page.
- * Learn more: https://nextjs.org/docs/app/api-reference/functions/generate-static-params
- */
-export async function generateStaticParams() {
-  const { data } = await sanityFetch({
-    query: resourcePagesSlugs,
-    // // Use the published perspective in generateStaticParams
-    perspective: "published",
-    stega: false,
-  });
-  return data;
 }
 
 /**
- * Generate metadata for the page.
- * Learn more: https://nextjs.org/docs/app/api-reference/functions/generate-metadata#generatemetadata-function
- */ // Log the slug value
+ * Prerender every resource page at build time. Pages published later render
+ * on demand, showing ./loading.tsx while they do.
+ */
+export async function generateStaticParams() {
+  const { data } = await sanityFetchStaticParams({ query: resourcePagesSlugs });
+  return data;
+}
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
-  const params = await props.params;
-  const { data: page } = await sanityFetch({
+  const [{ slug }, { perspective }] = await Promise.all([
+    props.params,
+    getDynamicFetchOptions(),
+  ]);
+  const { data: page } = await sanityFetchMetadata({
     query: getResourcePageQuery,
-    params,
-    // Metadata should never contain stega
-    stega: false,
+    params: { slug },
+    perspective,
   });
 
   return {
@@ -47,28 +46,43 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 }
 
 export default async function ResourcePage(props: Props) {
-  const params = await props.params;
-  const [{ data: resourcePage }] = await Promise.all([
-    sanityFetch({ query: getResourcePageQuery, params }),
+  const [{ slug }, { perspective, stega }] = await Promise.all([
+    props.params,
+    getDynamicFetchOptions(),
   ]);
+  return (
+    <CachedResourcePage perspective={perspective} slug={slug} stega={stega} />
+  );
+}
+
+async function CachedResourcePage({
+  slug,
+  perspective,
+  stega,
+}: { slug: string } & DynamicFetchOptions) {
+  "use cache";
+  const { data: resourcePage } = await sanityFetch({
+    query: getResourcePageQuery,
+    params: { slug },
+    perspective,
+    stega,
+  });
 
   if (!resourcePage?._id) {
-    return notFound();
+    notFound();
   }
-  const breadcrumbListResource = (resourcePage: any) => ({
+
+  const url = `${SITE_URL}/resources/${resourcePage.slug?.current}`;
+  const breadcrumbList: WithContext<BreadcrumbList> = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
-    "@id": `https://www.blackfaldshistoricalsociety.com/resources/${resourcePage.slug}`,
+    "@id": url,
     itemListElement: [
       {
         "@type": "ListItem",
         position: 1,
         name: "Home",
-        item: {
-          name: "Home",
-          "@type": "WebPage",
-          "@id": "https://www.blackfaldshistoricalsociety.com/",
-        },
+        item: { name: "Home", "@type": "WebPage", "@id": `${SITE_URL}/` },
       },
       {
         "@type": "ListItem",
@@ -77,33 +91,28 @@ export default async function ResourcePage(props: Props) {
         item: {
           name: "Resources",
           "@type": "WebPage",
-          "@id": "https://www.blackfaldshistoricalsociety.com/resources",
+          "@id": `${SITE_URL}/resources`,
         },
       },
       {
         "@type": "ListItem",
         position: 3,
         name: resourcePage.name,
-        item: {
-          name: resourcePage.name,
-          "@type": "WebPage",
-          "@id": `https://www.blackfaldshistoricalsociety.com/resources/${resourcePage.slug}`,
-        },
+        item: { name: resourcePage.name, "@type": "WebPage", "@id": url },
       },
     ],
-  });
+  };
+
   return (
     <>
       <Script
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(breadcrumbListResource(resourcePage)),
-        }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbList) }}
         id="breadcrumb-list-resource-slug"
         type="application/ld+json"
       />
       <ContainerMD>
         <h1 className="pt-12 text-4xl font-bold">{resourcePage.name}</h1>
-        <PageBuilderPage page={resourcePage as GetResourcePageQueryResult} />
+        <PageBuilderPage page={resourcePage} />
       </ContainerMD>
     </>
   );

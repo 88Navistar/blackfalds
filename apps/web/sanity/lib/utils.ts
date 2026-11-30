@@ -12,12 +12,21 @@ type Image = {
   alt?: string | null;
   [key: string]: unknown;
 };
+
+/**
+ * A `link` object as returned by the `linkReference` GROQ projection in
+ * queries.ts: references are already resolved to slugs.
+ */
+type ResolvedLinkValue = Omit<Link, "resourcePage" | "post"> & {
+  resourcePage?: string | null;
+  project?: string | null;
+};
 const imageBuilder: ImageUrlBuilder = createImageUrlBuilder({
   projectId: projectId || "",
   dataset: dataset || "",
 });
 // Must have _ref asset{_ref}
-export const urlForImage = (source: Image) => {
+export const urlForImage = (source: Image | null | undefined) => {
   // Ensure that source image contains a valid reference
   if (!source?.asset?._ref) {
     return;
@@ -41,7 +50,7 @@ export const urlFor = (source: SanityImageSource): ImageUrlBuilder => {
   return imageBuilderTwo.format("webp").fit("crop");
 };
 export function resolveOpenGraphImage(
-  image: Image,
+  image: Image | null | undefined,
   width = 1200,
   height = 627
 ): { url: string; alt: string; width: number; height: number } | undefined {
@@ -56,8 +65,8 @@ export function resolveOpenGraphImage(
   return { url, alt: image?.alt || "", width, height };
 }
 
-// Depending on the type of link, we need to fetch the corresponding page, post, or URL.  Otherwise return null.
-export function linkResolver(link: Link | undefined) {
+// Turns a resolved `link` object into a URL, or null if it can't be resolved.
+export function linkResolver(link: ResolvedLinkValue | undefined) {
   if (!link) {
     return null;
   }
@@ -76,9 +85,11 @@ export function linkResolver(link: Link | undefined) {
         return `/resources/${link.resourcePage}`;
       }
       break;
-    case "project":
-      if (link?.post && typeof link.post === "string") {
-        return `/projects/${link.post}`;
+    // Internal project links: the schema value is "post" and the query returns
+    // the referenced post's slug as `project`.
+    case "post":
+      if (link?.project && typeof link.project === "string") {
+        return `/projects/${link.project}`;
       }
       break;
     case "mail":

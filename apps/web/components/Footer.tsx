@@ -1,9 +1,20 @@
+import { cacheLife } from "next/cache";
+
+// Cached so the footer stays part of the prerendered page; refreshed daily so
+// the year rolls over on New Year's Day.
+// biome-ignore lint/suspicious/useAwait: "use cache" functions must be async.
+async function CurrentYear() {
+  "use cache";
+  cacheLife("days");
+  return new Date().getFullYear();
+}
+
 export default function Footer() {
   return (
     <footer className="border-gold-500/50 border-t">
       <div className="mx-auto flex flex-col items-center justify-center border-t border-stone-950/50 py-4 md:py-12">
         <p className="py-4 text-center text-base font-semibold sm:text-base">
-          &copy; {new Date().getFullYear()}{" "}
+          &copy; <CurrentYear />{" "}
           <span>
             Blackfalds & Area Historical Society. All rights reserved.
           </span>

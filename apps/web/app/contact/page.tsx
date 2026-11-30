@@ -1,15 +1,17 @@
 import { stegaClean } from "@sanity/client/stega";
 import type { Metadata } from "next";
+import { draftMode } from "next/headers";
 import Image from "next/image";
 import Script from "next/script";
+import { Suspense } from "react";
 import type { BreadcrumbList, WithContext } from "schema-dts";
 
 import { ContainerMD } from "@/components/ContainerMD";
 import CustomPortableText from "@/components/PortableText";
-import { sanityFetch } from "@/sanity/lib/live";
+import type { DynamicFetchOptions } from "@/sanity/lib/live";
+import { getDynamicFetchOptions, sanityFetch } from "@/sanity/lib/live";
 import { contactPageQuery } from "@/sanity/lib/queries";
 import { urlForImage } from "@/sanity/lib/utils";
-import type { ContactPage as ContactPageType } from "@/sanity.types";
 
 const breadcrumbListContact: WithContext<BreadcrumbList> = {
   "@context": "https://schema.org",
@@ -43,9 +45,28 @@ export const metadata: Metadata = {
   description: "Contact the Blackfalds Historical Society",
 };
 export default async function ContactPage() {
-  // @ts-expect-error
-  const { data: contactPage } = await sanityFetch<ContactPageType>({
+  const { isEnabled: isDraftMode } = await draftMode();
+  if (isDraftMode) {
+    return (
+      <Suspense fallback={<ContainerMD className="min-h-dvh py-16" />}>
+        <DynamicContactPage />
+      </Suspense>
+    );
+  }
+  return <CachedContactPage perspective="published" stega={false} />;
+}
+
+async function DynamicContactPage() {
+  const { perspective, stega } = await getDynamicFetchOptions();
+  return <CachedContactPage perspective={perspective} stega={stega} />;
+}
+
+async function CachedContactPage({ perspective, stega }: DynamicFetchOptions) {
+  "use cache";
+  const { data: contactPage } = await sanityFetch({
     query: contactPageQuery,
+    perspective,
+    stega,
   });
   return (
     <>

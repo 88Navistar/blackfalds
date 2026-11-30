@@ -14,7 +14,6 @@ import {
 } from "@/components/ui/carousel";
 import { cn } from "@/lib/utils";
 import { urlFor } from "@/sanity/lib/utils";
-import type { SanityImageAsset } from "@/sanity.types";
 
 const CAROUSEL_SIZES = {
   one: "basis-full",
@@ -29,33 +28,44 @@ const CAROUSEL_SIZES = {
 // } as const;
 
 type CarouselSize = keyof typeof CAROUSEL_SIZES;
-type SanityImage = {
-  alt: string;
-  asset: SanityImageAsset;
-  images?: SanityImageAsset[];
-};
+
+// The image shape projected by the carouselOne queries (home page and post modules).
+interface CarouselImage {
+  alt?: string | null;
+  asset?: {
+    _id?: string;
+    url?: string | null;
+    metadata?: {
+      lqip?: string | null;
+      dimensions?: { width?: number | null; height?: number | null } | null;
+    } | null;
+  } | null;
+}
+
+// Strings may carry stega (visual editing) markers, so the enum-like fields are
+// typed loosely and cleaned with stegaClean() before they drive any logic.
 interface Carousel1Props {
-  description: string;
-  images?: SanityImage[];
-  indicators: "none" | "dots" | "count";
-  size: CarouselSize;
-  title: string;
+  description?: string | null;
+  images?: CarouselImage[] | null;
+  indicators?: string | null;
+  size?: string | null;
+  title?: string | null;
+}
+
+function toCarouselSize(value: string | null | undefined): CarouselSize {
+  const cleaned = stegaClean(value);
+  return cleaned === "two" || cleaned === "three" ? cleaned : "one";
 }
 
 export default function CarouselOne({ block }: { block: Carousel1Props }) {
-  const {
-    title,
-    description,
-    size = "one",
-    indicators = "none",
-    images,
-  } = block;
-  const stegaIndicators = stegaClean(indicators);
+  const { title, description, size, indicators, images } = block;
+  const stegaIndicators = stegaClean(indicators) ?? "none";
+  const carouselSize = toCarouselSize(size);
 
   return (
     <div className="my-8 md:my-16">
       <ContainerBlock className="bg-gold-100 dark:bg-gold-900">
-        <BlockHeadingDark description={description} title={title} />
+        <BlockHeadingDark description={description ?? ""} title={title ?? ""} />
         {images && images.length > 0 && (
           <Carousel className="">
             <CarouselContent className="">
@@ -66,7 +76,7 @@ export default function CarouselOne({ block }: { block: Carousel1Props }) {
 
                 return (
                   <CarouselItem
-                    className={CAROUSEL_SIZES[stegaClean(size)]}
+                    className={CAROUSEL_SIZES[carouselSize]}
                     key={`${index}-${image.alt}`}
                   >
                     {image && (

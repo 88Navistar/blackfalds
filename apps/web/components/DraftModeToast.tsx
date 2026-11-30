@@ -2,8 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import {
-  useDraftModeEnvironment,
   useIsPresentationTool,
+  useVisualEditingEnvironment,
 } from "next-sanity/hooks";
 import { useEffect, useTransition } from "react";
 import { toast } from "sonner";
@@ -11,18 +11,16 @@ import { disableDraftMode } from "@/app/actions";
 
 export default function DraftModeToast() {
   const isPresentationTool = useIsPresentationTool();
-  const env = useDraftModeEnvironment();
+  const environment = useVisualEditingEnvironment();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
 
   useEffect(() => {
+    // Inside the Presentation tool the Studio shows its own draft UI.
     if (isPresentationTool === false) {
-      /**
-       * We delay the toast in case we're inside Presentation Tool
-       */
       const toastId = toast("Draft Mode Enabled", {
         description:
-          env === "live"
+          environment === "standalone"
             ? "Content is live, refreshing automatically"
             : "Refresh manually to see changes",
         duration: Number.POSITIVE_INFINITY,
@@ -40,7 +38,7 @@ export default function DraftModeToast() {
         toast.dismiss(toastId);
       };
     }
-  }, [env, router, isPresentationTool]);
+  }, [environment, router, isPresentationTool]);
 
   useEffect(() => {
     if (pending) {

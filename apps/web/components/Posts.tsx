@@ -1,6 +1,8 @@
+import type { StegaBranded } from "@sanity/client/stega";
 import Link from "next/link";
 
 import PostsImage from "@/components/PostsImage";
+import type { DynamicFetchOptions } from "@/sanity/lib/live";
 import { sanityFetch } from "@/sanity/lib/live";
 import {
   allPostsQuery,
@@ -8,12 +10,15 @@ import {
   morePostsQuery,
   muralMediaQuery,
 } from "@/sanity/lib/queries";
-import type { Post as PostType } from "@/sanity.types";
+import type { AllPostsQueryResult } from "@/sanity.types";
 
 import { Badge } from "./ui/badge";
 import { Card, CardContent, CardHeader } from "./ui/card";
 
-const Post = ({ post }: { post: PostType }) => {
+// Every post list query projects the same `postFields`, so they share one shape.
+type PostCard = StegaBranded<AllPostsQueryResult[number]>;
+
+const Post = ({ post }: { post: PostCard }) => {
   const { _id, title, slug, excerpt, coverImage, category } = post;
 
   return (
@@ -89,16 +94,18 @@ const Posts = ({
   </div>
 );
 
-export const MorePosts = async ({
+export async function MorePosts({
   skip,
   limit,
-}: {
-  skip: string;
-  limit: number;
-}) => {
+  perspective,
+  stega,
+}: { skip: string; limit: number } & DynamicFetchOptions) {
+  "use cache";
   const { data } = await sanityFetch({
     query: morePostsQuery,
     params: { skip, limit },
+    perspective,
+    stega,
   });
 
   if (!data || data.length === 0) {
@@ -108,15 +115,23 @@ export const MorePosts = async ({
   return (
     <div className="dark:bg-gold-900 mb-4 rounded-lg bg-stone-100/80 p-4 md:p-8">
       <Posts heading={`Recent Posts (${data?.length})`}>
-        {data?.map((post: any) => (
+        {data?.map((post) => (
           <Post key={post._id} post={post} />
         ))}
       </Posts>
     </div>
   );
-};
-export const FeaturedPosts = async () => {
-  const { data } = await sanityFetch({ query: featuredPostsQuery });
+}
+export async function FeaturedPosts({
+  perspective,
+  stega,
+}: DynamicFetchOptions) {
+  "use cache";
+  const { data } = await sanityFetch({
+    query: featuredPostsQuery,
+    perspective,
+    stega,
+  });
 
   if (!data || data.length === 0) {
     return null;
@@ -129,18 +144,25 @@ export const FeaturedPosts = async () => {
         subHeading="These are some of our favorite projects"
       >
         <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
-          {data.map((post: any) => (
+          {data.map((post) => (
             <Post key={post._id} post={post} />
           ))}
         </div>
       </Posts>
     </div>
   );
-};
-export const MuralMediaPosts = async ({ skip }: { skip: string }) => {
+}
+export async function MuralMediaPosts({
+  skip,
+  perspective,
+  stega,
+}: { skip: string } & DynamicFetchOptions) {
+  "use cache";
   const { data } = await sanityFetch({
     query: muralMediaQuery,
     params: { skip },
+    perspective,
+    stega,
   });
   if (!data || data.length === 0) {
     return null;
@@ -153,16 +175,21 @@ export const MuralMediaPosts = async ({ skip }: { skip: string }) => {
         subHeading="More Mural Media Projects from the Iron Ridge Secondary Campus Mural"
       >
         <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
-          {data.map((post: any) => (
+          {data.map((post) => (
             <Post key={post._id} post={post} />
           ))}
         </div>
       </Posts>
     </div>
   );
-};
-export const AllPosts = async () => {
-  const { data } = await sanityFetch({ query: allPostsQuery });
+}
+export async function AllPosts({ perspective, stega }: DynamicFetchOptions) {
+  "use cache";
+  const { data } = await sanityFetch({
+    query: allPostsQuery,
+    perspective,
+    stega,
+  });
 
   if (!data || data.length === 0) {
     return null;
@@ -175,11 +202,11 @@ export const AllPosts = async () => {
         subHeading={`The Society's Projects ${data.length} `}
       >
         <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
-          {data.map((post: any) => (
+          {data.map((post) => (
             <Post key={post._id} post={post} />
           ))}
         </div>
       </Posts>
     </div>
   );
-};
+}

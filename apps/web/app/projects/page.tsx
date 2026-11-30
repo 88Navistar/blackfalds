@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { draftMode } from "next/headers";
 import Script from "next/script";
 import { Suspense } from "react";
 import type { BreadcrumbList, WithContext } from "schema-dts";
@@ -6,6 +7,8 @@ import type { BreadcrumbList, WithContext } from "schema-dts";
 import Books from "@/components/Books";
 import { ContainerMD } from "@/components/ContainerMD";
 import { AllPosts, FeaturedPosts } from "@/components/Posts";
+import type { DynamicFetchOptions } from "@/sanity/lib/live";
+import { getDynamicFetchOptions } from "@/sanity/lib/live";
 export const metadata: Metadata = {
   title: "Projects and Initiatives",
   description:
@@ -39,6 +42,7 @@ const breadcrumbList = (): WithContext<BreadcrumbList> => ({
   ],
 });
 export default async function ProjectsPage() {
+  const { isEnabled: isDraftMode } = await draftMode();
   return (
     <>
       <Script
@@ -57,13 +61,31 @@ export default async function ProjectsPage() {
           </p>
         </div>
         <aside className="space-y-12 py-12 sm:py-20">
-          <Suspense fallback={null}>{await FeaturedPosts()}</Suspense>
-
-          <Suspense fallback={null}>{await Books()}</Suspense>
-
-          <Suspense fallback={null}>{await AllPosts()}</Suspense>
+          {isDraftMode ? (
+            <Suspense fallback={null}>
+              <DynamicProjectLists />
+            </Suspense>
+          ) : (
+            <ProjectLists perspective="published" stega={false} />
+          )}
         </aside>
       </ContainerMD>
+    </>
+  );
+}
+
+async function DynamicProjectLists() {
+  const { perspective, stega } = await getDynamicFetchOptions();
+  return <ProjectLists perspective={perspective} stega={stega} />;
+}
+
+// Each list is its own cached component (components/Posts.tsx, Books.tsx).
+function ProjectLists({ perspective, stega }: DynamicFetchOptions) {
+  return (
+    <>
+      <FeaturedPosts perspective={perspective} stega={stega} />
+      <Books perspective={perspective} stega={stega} />
+      <AllPosts perspective={perspective} stega={stega} />
     </>
   );
 }

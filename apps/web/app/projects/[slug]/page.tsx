@@ -1,7 +1,6 @@
 import type { Metadata, ResolvingMetadata } from "next";
 import { notFound } from "next/navigation";
 import Script from "next/script";
-import { Suspense } from "react";
 import type { Article, BreadcrumbList, WithContext } from "schema-dts";
 
 import Avatar from "@/components/Avatar";
@@ -9,42 +8,44 @@ import { ContainerMD } from "@/components/ContainerMD";
 import CoverImage from "@/components/CoverImage";
 import Modules from "@/components/modules/index";
 import { MorePosts, MuralMediaPosts } from "@/components/Posts";
-import { sanityFetch } from "@/sanity/lib/live";
+import { SITE_URL } from "@/lib/site";
+import type { DynamicFetchOptions } from "@/sanity/lib/live";
+import {
+  getDynamicFetchOptions,
+  sanityFetch,
+  sanityFetchMetadata,
+  sanityFetchStaticParams,
+} from "@/sanity/lib/live";
 import { postPagesSlugs, postQuery } from "@/sanity/lib/queries";
 import { resolveOpenGraphImage, urlForImage } from "@/sanity/lib/utils";
 
-type Props = {
+interface Props {
   params: Promise<{ slug: string }>;
-};
+}
+
+const MURAL_CATEGORIES = new Set(["mural-media", "iron-ridge-mural"]);
 
 /**
- * Generate the static params for the page.
- * Learn more: https://nextjs.org/docs/app/api-reference/functions/generate-static-params
+ * Prerender every published project at build time. Projects published later
+ * render on demand, showing ./loading.tsx while they do.
  */
 export async function generateStaticParams() {
-  const { data } = await sanityFetch({
-    query: postPagesSlugs,
-    // Use the published perspective in generateStaticParams
-    perspective: "published",
-    stega: false,
-  });
+  const { data } = await sanityFetchStaticParams({ query: postPagesSlugs });
   return data;
 }
 
-/**
- * Generate metadata for the page.
- * Learn more: https://nextjs.org/docs/app/api-reference/functions/generate-metadata#generatemetadata-function
- */
 export async function generateMetadata(
   props: Props,
   parent: ResolvingMetadata
 ): Promise<Metadata> {
-  const params = await props.params;
-  const { data: post } = await sanityFetch({
+  const [{ slug }, { perspective }] = await Promise.all([
+    props.params,
+    getDynamicFetchOptions(),
+  ]);
+  const { data: post } = await sanityFetchMetadata({
     query: postQuery,
-    params,
-    // Metadata should never contain stega
-    stega: false,
+    params: { slug },
+    perspective,
   });
   const previousImages = (await parent).openGraph?.images || [];
   const ogImage = resolveOpenGraphImage(post?.coverImage);
@@ -56,25 +57,45 @@ export async function generateMetadata(
         : [],
     title: post?.title,
     description: post?.excerpt,
-
     openGraph: {
       images: ogImage ? [ogImage, ...previousImages] : previousImages,
     },
   } satisfies Metadata;
 }
 
+// With a sibling loading.tsx, the page can await params and the draft-mode
+// options directly (no extra <Suspense> layer needed).
 export default async function PostPage(props: Props) {
-  const params = await props.params;
-  const [{ data: post }] = await Promise.all([
-    sanityFetch({ query: postQuery, params }),
+  const [{ slug }, { perspective, stega }] = await Promise.all([
+    props.params,
+    getDynamicFetchOptions(),
   ]);
+  return <CachedPostPage perspective={perspective} slug={slug} stega={stega} />;
+}
+
+async function CachedPostPage({
+  slug,
+  perspective,
+  stega,
+}: { slug: string } & DynamicFetchOptions) {
+  "use cache";
+  const { data: post } = await sanityFetch({
+    query: postQuery,
+    params: { slug },
+    perspective,
+    stega,
+  });
 
   if (!post?._id) {
-    return notFound();
+    notFound();
   }
-  const coverImageUrl = post.coverImage
-    ? urlForImage(post.coverImage as any)
-    : undefined;
+
+  const url = `${SITE_URL}/projects/${post.slug}`;
+  const authorName =
+    post.author?.firstName && post.author?.lastName
+      ? `${post.author.firstName} ${post.author.lastName}`
+      : "Judy Carleton";
+
   const blogPosting: WithContext<Article> = {
     "@context": "https://schema.org",
     "@type": "Article",
@@ -83,39 +104,36 @@ export default async function PostPage(props: Props) {
     dateModified: post._updatedAt,
     about: post.excerpt || "",
     articleBody: post.bodyText,
-    image: coverImageUrl?.url(),
+    image: urlForImage(post.coverImage)?.url(),
     author: {
       "@type": "Person",
-      name: `${post.author?.firstName} ${post.author?.lastName} || "Judy Carleton"`,
+      name: authorName,
     },
     publisher: {
       "@type": "Organization",
       name: "Blackfalds Historical Society",
-      url: "https://www.blackfaldshistoricalsociety.com",
+      url: SITE_URL,
       logo: {
         "@type": "ImageObject",
-        url: "https://www.blackfaldshistoricalsociety.com/logos/BAHS-logo.png",
+        url: `${SITE_URL}/logos/BAHS-logo.png`,
       },
     },
     mainEntityOfPage: {
       "@type": "WebPage",
-      "@id": `https://www.blackfaldshistoricalsociety.com/projects/${post.slug}`,
+      "@id": url,
     },
   };
-  const breadcrumbList = (post: any): WithContext<BreadcrumbList> => ({
+
+  const breadcrumbList: WithContext<BreadcrumbList> = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
-    "@id": `https://www.blackfaldshistoricalsociety.com/projects/${post.slug}`,
+    "@id": url,
     itemListElement: [
       {
         "@type": "ListItem",
         position: 1,
         name: "Home",
-        item: {
-          name: "Home",
-          "@type": "WebPage",
-          "@id": "https://www.blackfaldshistoricalsociety.com",
-        },
+        item: { name: "Home", "@type": "WebPage", "@id": SITE_URL },
       },
       {
         "@type": "ListItem",
@@ -124,22 +142,20 @@ export default async function PostPage(props: Props) {
         item: {
           name: "Projects",
           "@type": "WebPage",
-          "@id": "https://www.blackfaldshistoricalsociety.com/projects",
+          "@id": `${SITE_URL}/projects`,
         },
       },
       {
         "@type": "ListItem",
         position: 3,
         name: post.title,
-        item: {
-          name: post.title,
-          "@type": "WebPage",
-          "@id": `https://www.blackfaldshistoricalsociety.com/projects/${post.slug}`,
-        },
+        item: { name: post.title, "@type": "WebPage", "@id": url },
       },
     ],
-  });
-  //console.log(blogPosting);
+  };
+
+  const isMuralPost = MURAL_CATEGORIES.has(post.category?.slug?.current ?? "");
+
   return (
     <>
       <Script
@@ -148,9 +164,7 @@ export default async function PostPage(props: Props) {
         type="application/ld+json"
       />
       <Script
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(breadcrumbList(post)),
-        }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbList) }}
         id="breadcrumb-list-project-slug"
         type="application/ld+json"
       />
@@ -162,17 +176,15 @@ export default async function PostPage(props: Props) {
                 {post.title}
               </h2>
               <div className="flex items-center gap-4">
-                {post.author &&
-                  post.author.firstName &&
-                  post.author.lastName && (
-                    <Avatar date={post.date} person={post.author} />
-                  )}
+                {post.author?.firstName && post.author.lastName ? (
+                  <Avatar date={post.date} person={post.author} />
+                ) : null}
               </div>
             </ContainerMD>
             <article className="space-y-6">
               <CoverImage image={post.coverImage} priority />
               <section>
-                {post.modules && <Modules modules={post.modules} />}
+                {post.modules ? <Modules modules={post.modules} /> : null}
               </section>
             </article>
           </div>
@@ -180,13 +192,20 @@ export default async function PostPage(props: Props) {
         <div className="bg-gold-100 dark:bg-gold-900 border-t border-gray-100">
           <ContainerMD className="my-12 grid gap-12 lg:my-24">
             <aside>
-              <Suspense>
-                {(() =>
-                  post.category?.slug?.current === "mural-media" ||
-                  post.category?.slug?.current === "iron-ridge-mural"
-                    ? MuralMediaPosts({ skip: post._id })
-                    : MorePosts({ skip: post._id, limit: 2 }))()}
-              </Suspense>
+              {isMuralPost ? (
+                <MuralMediaPosts
+                  perspective={perspective}
+                  skip={post._id}
+                  stega={stega}
+                />
+              ) : (
+                <MorePosts
+                  limit={2}
+                  perspective={perspective}
+                  skip={post._id}
+                  stega={stega}
+                />
+              )}
             </aside>
           </ContainerMD>
         </div>

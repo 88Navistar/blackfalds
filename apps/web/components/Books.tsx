@@ -1,5 +1,6 @@
 import { stegaClean } from "@sanity/client/stega";
 import Image from "next/image";
+import type { DynamicFetchOptions } from "@/sanity/lib/live";
 import { sanityFetch } from "@/sanity/lib/live";
 import { allBooksQuery } from "@/sanity/lib/queries";
 import { urlForImage } from "@/sanity/lib/utils";
@@ -8,9 +9,8 @@ import type { AllBooksQueryResult } from "@/sanity.types";
 import CustomPortableText from "./PortableText";
 import { Card, CardContent, CardHeader } from "./ui/card";
 
-// Use the exact types from your Sanity query result
-type BooksData = AllBooksQueryResult[0];
-type BookItemProps = NonNullable<BooksData["books"][0]>;
+type BooksData = AllBooksQueryResult[number];
+type BookItemProps = NonNullable<BooksData["books"]>[number];
 
 const BookItem = ({ book }: { book: BookItemProps }) => {
   const imageUrl = urlForImage(book.image);
@@ -72,10 +72,15 @@ const BooksSection = ({ data }: { data: BooksData }) => (
   </div>
 );
 
-export default async function Books() {
-  // @ts-expect-error
-  const { data: books } = await sanityFetch<AllBooksQueryResult>({
+export default async function Books({
+  perspective,
+  stega,
+}: DynamicFetchOptions) {
+  "use cache";
+  const { data: books } = await sanityFetch({
     query: allBooksQuery,
+    perspective,
+    stega,
   });
 
   if (!books?.[0]) {

@@ -1,6 +1,6 @@
 import "./globals.css";
 
-import { Analytics } from "@vercel/analytics/react";
+import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
 import { Crimson_Pro, Inter } from "next/font/google";
 import { draftMode } from "next/headers";
@@ -12,34 +12,41 @@ import DraftModeToast from "@/components/DraftModeToast";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import { TailwindIndicator } from "@/components/TailwindIndicator";
-import * as demo from "@/sanity/lib/demo";
-import { SanityLive, sanityFetch } from "@/sanity/lib/live";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
+import {
+  getDynamicFetchOptions,
+  SanityLive,
+  sanityFetchMetadata,
+} from "@/sanity/lib/live";
 import { settingsQuery } from "@/sanity/lib/queries";
 import { resolveOpenGraphImage } from "@/sanity/lib/utils";
 
 import { handleError } from "./client-utils";
 import { ThemeProvider } from "./providers";
+
 /**
- * Generate metadata for the page.
- * Learn more: https://nextjs.org/docs/app/api-reference/functions/generate-metadata#generatemetadata-function
+ * Site-wide metadata from the Settings singleton.
+ * https://nextjs.org/docs/app/api-reference/functions/generate-metadata#generatemetadata-function
  */
 export async function generateMetadata(): Promise<Metadata> {
-  const { data: settings } = await sanityFetch({
+  const { perspective } = await getDynamicFetchOptions();
+  const { data: settings } = await sanityFetchMetadata({
     query: settingsQuery,
-    // Metadata should never contain stega
-    stega: false,
+    perspective,
   });
-  const title = settings?.title || demo.title;
-  const description = settings?.description || demo.description;
+  const title = settings?.title || SITE_NAME;
+  const description = settings?.description
+    ? toPlainText(settings.description)
+    : SITE_DESCRIPTION;
 
-  const ogImage = resolveOpenGraphImage(settings?.ogImage as any);
-  let metadataBase: URL | undefined;
+  const ogImage = resolveOpenGraphImage(settings?.ogImage);
+  let metadataBase = new URL(SITE_URL);
   try {
-    metadataBase = settings?.ogImage?.metadataBase
-      ? new URL(settings.ogImage.metadataBase)
-      : new URL("https://www.blackfaldshistoricalsociety.com");
+    if (settings?.ogImage?.metadataBase) {
+      metadataBase = new URL(settings.ogImage.metadataBase);
+    }
   } catch {
-    // ignore
+    // Keep the default if the stored URL is invalid.
   }
   return {
     metadataBase,
@@ -47,7 +54,7 @@ export async function generateMetadata(): Promise<Metadata> {
       template: `%s | ${title}`,
       default: title,
     },
-    description: toPlainText(description),
+    description,
     openGraph: {
       images: ogImage ? [ogImage] : [],
     },
@@ -85,17 +92,16 @@ export default async function RootLayout({
           enableSystem
         >
           <section className="min-h-screen pt-24">
-            {/* The <Toaster> component is responsible for rendering toast notifications used in /app/client-utils.ts and /app/components/DraftModeToast.tsx */}
+            {/* Renders the toasts from app/client-utils.ts and DraftModeToast. */}
             <Toaster />
             {isDraftMode && (
               <>
                 <DraftModeToast />
-                {/*  Enable Visual Editing, only to be rendered when Draft Mode is enabled */}
                 <VisualEditing />
               </>
             )}
-            {/* The <SanityLive> component is responsible for making all sanityFetch calls in your application live, so should always be rendered. */}
-            <SanityLive onError={handleError} />
+            {/* Keeps cached Sanity content fresh. Render exactly once. */}
+            <SanityLive includeDrafts={isDraftMode} onError={handleError} />
 
             <Header />
             <main className="mx-auto max-w-screen overflow-x-hidden">

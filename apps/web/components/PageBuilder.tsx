@@ -1,5 +1,6 @@
 "use client";
 
+import type { StegaBranded } from "@sanity/client/stega";
 import Link from "next/link";
 import type { SanityDocument } from "next-sanity";
 import { useOptimistic } from "next-sanity/hooks";
@@ -7,10 +8,12 @@ import { useOptimistic } from "next-sanity/hooks";
 import BlockRenderer from "@/components/BlockRenderer";
 import { studioUrl } from "@/sanity/lib/api";
 import { dataAttr } from "@/sanity/lib/utils";
-import type { GetPageQueryResult } from "@/sanity.types";
+import type { GetResourcePageQueryResult } from "@/sanity.types";
+
+type ResourcePage = StegaBranded<GetResourcePageQueryResult>;
 
 type PageBuilderPageProps = {
-  page: GetPageQueryResult;
+  page: ResourcePage;
 };
 
 type PageBuilderSection = {
@@ -30,7 +33,7 @@ type PageData = {
 
 function renderSections(
   pageBuilderSections: PageBuilderSection[],
-  page: GetPageQueryResult
+  page: ResourcePage
 ) {
   if (!page) {
     return null;
@@ -56,7 +59,7 @@ function renderSections(
   );
 }
 
-function renderEmptyState(page: GetPageQueryResult) {
+function renderEmptyState(page: ResourcePage) {
   if (!page) {
     return null;
   }
@@ -71,7 +74,7 @@ function renderEmptyState(page: GetPageQueryResult) {
       <div className="mt-10 flex">
         <Link
           className="mr-6 flex items-center gap-2 rounded-full bg-black px-6 py-3 text-white transition-colors duration-200 hover:bg-red-500 focus:bg-cyan-500"
-          href={`${studioUrl}/structure/intent/edit/template=page;type=page;path=pageBuilder;id=${page._id}`}
+          href={`${studioUrl}/structure/intent/edit/template=resourcePage;type=resourcePage;path=pageBuilder;id=${page._id}`}
           rel="noopener noreferrer"
           target="_blank"
         >
