@@ -7,7 +7,7 @@ packages:
 catalog:
   "@types/react": ^19.3.3
   "@types/react-dom": ^19.3.0
-  date-fns: ^4.1.0
+  date-fns: ^4.4.0
   react: ^19.3.1
   react-dom: ^19.3.1
   typescript: 7.0.2
@@ -17,3 +17,15 @@ allowBuilds:
   "@tailwindcss/oxide": true
   esbuild: true
   sharp: true
+
+# Security fixes for transitive dependencies, pinned to patched releases in the
+# same major version (from `pnpm audit`). They come from the Sanity CLI and
+# @tailwindcss/typography, i.e. local/build tooling, not the website runtime.
+# Remove an entry once its parent package ships the fix.
+overrides:
+  js-yaml@<3.15.2: ^3.15.2
+  smol-toml@<1.9.1: ^1.9.1
+  postcss-selector-parser@<6.1.6: ^6.1.6
+
+minimumReleaseAgeExclude:
+  - ultracite@8.3.2

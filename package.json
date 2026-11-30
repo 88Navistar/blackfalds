@@ -16,11 +16,11 @@
     "typegen": "pnpm --filter studio run typegen"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.8",
+    "@biomejs/biome": "2.6.9",
     "@workspace/typescript-config": "workspace:*",
     "turbo": "^2.11.13",
     "typescript": "catalog:",
-    "ultracite": "8.3.1"
+    "ultracite": "8.3.2"
   },
   "packageManager": "pnpm@12.23.0",
   "engines": {

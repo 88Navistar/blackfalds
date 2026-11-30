@@ -21,7 +21,7 @@ export default function Avatar({ person, date }: AvatarProps) {
       {picture?.asset?._ref ? (
         <div className="mr-4 h-9 w-9">
           <Image
-            alt={picture?.alt || ""}
+            alt={picture.alt || ""}
             className="h-full rounded-full object-cover"
             height={48}
             src={
