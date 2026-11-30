@@ -4,15 +4,12 @@ export interface NavItem {
   label: string;
 }
 
-// No "Home" item: the logo in the header links home.
+// No "Home" item: the logo in the header links home. Contact sits last, at the
+// far right of the menu.
 export const navItems: NavItem[] = [
   {
     label: "About",
     href: "/about",
-  },
-  {
-    label: "Contact",
-    href: "/contact",
   },
   {
     label: "Projects",
@@ -31,5 +28,9 @@ export const navItems: NavItem[] = [
         href: "/resources/indigenous-translations",
       },
     ],
+  },
+  {
+    label: "Contact",
+    href: "/contact",
   },
 ];
