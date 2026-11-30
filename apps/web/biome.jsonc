@@ -1,0 +1,6 @@
+{
+  "$schema": "../../node_modules/@biomejs/biome/configuration_schema.json",
+  "root": false,
+  // Root config plus the Next.js rules, which only apply to this app.
+  "extends": ["../../biome.jsonc", "ultracite/biome/next"]
+}

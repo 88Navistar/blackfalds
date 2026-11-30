@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    name: Lint, type check, typegen & Studio build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Setup pnpm
+        # Uses the version pinned in package.json "packageManager".
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Configure Motion+ registry auth
+        # pnpm 12 won't expand ${MOTION_TOKEN} from the committed .npmrc.
+        run: pnpm config set "//api.motion.dev/npm/:_authToken" "$MOTION_TOKEN"
+        env:
+          MOTION_TOKEN: ${{ secrets.MOTION_TOKEN }}
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Cache Turbo
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .turbo
+          key: turbo-${{ runner.os }}-${{ hashFiles('**/turbo.json', 'pnpm-lock.yaml') }}
+          restore-keys: |
+            turbo-${{ runner.os }}-
+
+      - name: Lint and format (Ultracite)
+        run: pnpm check
+
+      - name: Type check
+        run: pnpm check-types
+
+      - name: Generated Sanity types are up to date
+        # Fails if a schema or GROQ query changed without running `pnpm typegen`.
+        run: |
+          pnpm typegen
+          git diff --exit-code -- apps/studio/schema.json apps/web/sanity.types.ts
+
+      - name: Build Studio
+        # Vercel builds apps/web on every push; nothing else builds the Studio,
+        # so a dependency that breaks `sanity build` would otherwise go unnoticed.
+        run: pnpm build:studio
