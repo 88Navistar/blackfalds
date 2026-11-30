@@ -1,3 +1,7 @@
 {
-  "recommendations": ["biomejs.biome", "sanity-io.vscode-sanity"]
+  "recommendations": [
+    "biomejs.biome",
+    "sanity-io.vscode-sanity",
+    "TypeScriptTeam.native-preview"
+  ]
 }

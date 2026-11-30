@@ -24,13 +24,13 @@
       }
     }
   },
-  // TEMPORARY BACKLOG (2026-11-29): violations already in the code when Ultracite
-  // was adopted, demoted to warnings so `pnpm check` only fails on new problems.
-  // Most sit in pages being rewritten for Cache Components. Clear them, then
-  // delete this override.
+  // BACKLOG: violations that predate the move to Ultracite (88 warnings on
+  // 2026-11-29), demoted to warnings so `pnpm check` fails only on new
+  // problems. Fix them as files are touched; when a rule reaches zero, delete it
+  // here. Delete this override once it's empty.
   //
-  // Not on the list on purpose: useConsistentTypeDefinitions. Its fix turns
-  // `type` into `interface`, which changes what types are assignable to.
+  // useConsistentTypeDefinitions is also not auto-fixed on purpose: its fix
+  // turns `type` into `interface`, which changes what types are assignable to.
   "overrides": [
     {
       "includes": ["**"],
@@ -69,10 +69,11 @@
       }
     },
     {
-      // Written by `pnpm typegen`. It's formatted but not linted: any lint fix
-      // would be erased the next time typegen runs.
+      // Written by `pnpm typegen`. It's formatted but not linted or re-sorted:
+      // any fix would be erased the next time typegen runs.
       "includes": ["**/sanity.types.ts"],
-      "linter": { "enabled": false }
+      "linter": { "enabled": false },
+      "assist": { "enabled": false }
     },
     {
       // shadcn/ui components. `import * as React` and similar are the upstream

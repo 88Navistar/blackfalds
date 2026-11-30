@@ -1,104 +1,56 @@
-# Clean Next.js + Sanity app
+# Blackfalds & Area Historical Society
 
-This template includes a [Next.js](https://nextjs.org/) app with a [Sanity Studio](https://www.sanity.io/) – an open-source React application that connects to your Sanity project’s hosted dataset. The Studio is configured locally and can then be deployed for content collaboration.
+Website for the [Blackfalds & Area Historical Society](https://www.blackfaldshistoricalsociety.com), with its content managed in Sanity.
 
-![Screenshot of Sanity Studio using Presentation Tool to do Visual Editing](https://cdn.sanity.io/images/fkfgfb3d/production/8f626d30c5c41a5d2d75f899645beada2b82826b-3248x2112.png?auto=format)
+A pnpm + Turborepo monorepo:
 
-## Features
+| Path                         | What it is                                                              |
+| ---------------------------- | ----------------------------------------------------------------------- |
+| `apps/web`                   | Next.js 16 site (App Router, Cache Components, Sanity Live, Tailwind 4) |
+| `apps/studio`                | Sanity Studio 6 (content editing, Presentation tool for visual editing) |
+| `packages/typescript-config` | Shared `tsconfig` presets                                               |
 
-- **Next.js 15 for Performance:** Leverage the power of Next.js 15 App Router for blazing-fast performance and SEO-friendly static sites.
-- **Real-time Visual Editing:** Edit content live with Sanity's [Presentation Tool](https://www.sanity.io/docs/presentation) and see updates in real time.
-- **Live Content:** The [Live Content API](https://www.sanity.io/live) allows you to deliver live, dynamic experiences to your users without the complexity and scalability challenges that typically come with building real-time functionality.
-- **Customizable Pages with Drag-and-Drop:** Create and manage pages using a page builder with dynamic components and [Drag-and-Drop Visual Editing](https://www.sanity.io/visual-editing-for-structured-content).
-- **Powerful Content Management:** Collaborate with team members in real-time, with fine-grained revision history.
-- **AI-powered Media Support:** Auto-generate alt text with [Sanity AI Assist](https://www.sanity.io/ai-assist).
-- **On-demand Publishing:** No waiting for rebuilds—new content is live instantly with Incremental Static Revalidation.
-- **Easy Media Management:** [Integrated Unsplash support](https://www.sanity.io/plugins/sanity-plugin-asset-source-unsplash) for seamless media handling.
+## Requirements
 
-## Demo
+- Node 24 (`.nvmrc`)
+- pnpm 12, pinned in `package.json` under `packageManager`. If your global pnpm is older and fails to switch versions, run commands through corepack (`corepack pnpm install`) or upgrade it with `npm i -g pnpm@12`.
 
-https://template-nextjs-clean.sanity.dev
+## Setup
 
-## Getting Started
-
-### Installing the template
-
-#### 1. Initialize template with Sanity CLI
-
-Run the command in your Terminal to initialize this template on your local computer.
-
-See the documentation if you are [having issues with the CLI](https://www.sanity.io/help/cli-errors).
-
-```shell
-npm create sanity@latest -- --template sanity-io/sanity-template-nextjs-clean
+```bash
+pnpm install
+cp apps/web/.env.example apps/web/.env.local     # then fill in the values
+cp apps/studio/.env.example apps/studio/.env     # then fill in the values
 ```
 
-#### 2. Run Studio and Next.js app locally
+## Commands
 
-Navigate to the template directory using `cd <your app name>`, and start the development servers by running the following command
+Run all commands from the repo root.
 
-```shell
-npm run dev
-```
+| Command                            | Does                                                                |
+| ---------------------------------- | ------------------------------------------------------------------- |
+| `pnpm dev`                         | Site on http://localhost:3000 and Studio on http://localhost:3333   |
+| `pnpm dev:web` / `pnpm dev:studio` | Run just one of them                                                |
+| `pnpm build`                       | Build both apps (Turborepo, cached)                                 |
+| `pnpm check` / `pnpm fix`          | Lint and format with Ultracite (Biome)                              |
+| `pnpm check-types`                 | Type-check both apps (TypeScript 7)                                 |
+| `pnpm typegen`                     | Extract the Studio schema and regenerate `apps/web/sanity.types.ts` |
+| `pnpm deploy:studio`               | Deploy the Studio to Sanity hosting                                 |
 
-#### 3. Open the app and sign in to the Studio
+Run `pnpm typegen` after changing a schema type or a GROQ query, and commit the regenerated `apps/studio/schema.json` and `apps/web/sanity.types.ts`.
 
-Open the Next.js app running locally in your browser on [http://localhost:3000](http://localhost:3000).
+## How content gets to the site
 
-Open the Studio running locally in your browser on [http://localhost:3333](http://localhost:3333). You should now see a screen prompting you to log in to the Studio. Use the same service (Google, GitHub, or email) that you used when you logged in to the CLI.
+- Pages are prerendered and cached using Next.js Cache Components. All Sanity data is fetched through `sanityFetch` in `apps/web/sanity/lib/live.ts`.
+- When a document changes, a Sanity webhook calls `POST /api/revalidate`, which expires the cached Sanity data. `<SanityLive>` also refreshes pages for visitors who are on the site at that moment.
+- Studio's Presentation tool opens the site in draft mode (`/api/draft-mode/enable`) for click-to-edit previews.
+- Settings, Home, About and Contact are Studio singletons (`document.singletons` in `apps/studio/sanity.config.ts`). They can't be duplicated or created twice.
 
-### Adding content with Sanity
+## Deployment
 
-#### 1. Publish your first document
-
-The template comes pre-defined with a schema containing `Page`, `Post`, `Person`, and `Settings` document types.
-
-From the Studio, click "+ Create" and select the `Post` document type. Go ahead and create and publish the document.
-
-Your content should now appear in your Next.js app ([http://localhost:3000](http://localhost:3000)) as well as in the Studio on the "Presentation" Tab
-
-#### 2. Import Sample Data (optional)
-
-You may want to start with some sample content and we've got you covered. Run this command from the root of your project to import the provided dataset (sample-data.tar.gz) into your Sanity project. This step is optional but can be helpful for getting started quickly.
-
-```shell
-npm run import-sample-data
-```
-
-#### 3. Extending the Sanity schema
-
-The schema for the `Post` document type is defined in the `studio/src/schemaTypes/post.ts` file. You can [add more document types](https://www.sanity.io/docs/schema-types) to the schema to suit your needs.
-
-### Deploying your application and inviting editors
-
-#### 1. Deploy Sanity Studio
-
-Your Next.js frontend (`/nextjs-app`) and Sanity Studio (`/studio`) are still only running on your local computer. It's time to deploy and get it into the hands of other content editors.
-
-Back in your Studio directory (`/studio`), run the following command to deploy your Sanity Studio.
-
-```shell
-npx sanity deploy
-```
-
-#### 2. Deploy Next.js app to Vercel
-
-You have the freedom to deploy your Next.js app to your hosting provider of choice. With Vercel and GitHub being a popular choice, we'll cover the basics of that approach.
-
-1. Create a GitHub repository from this project. [Learn more](https://docs.github.com/en/migrations/importing-source-code/using-the-command-line-to-import-source-code/adding-locally-hosted-code-to-github).
-2. Create a new Vercel project and connect it to your Github repository.
-3. Set the `Root Directory` to your Next.js app.
-4. Configure your Environment Variables.
-
-#### 3. Invite a collaborator
-
-Now that you’ve deployed your Next.js application and Sanity Studio, you can optionally invite a collaborator to your Studio. Open up [Manage](https://www.sanity.io/manage), select your project and click "Invite project members"
-
-They will be able to access the deployed Studio, where you can collaborate together on creating content.
-
-## Resources
-
-- [Sanity documentation](https://www.sanity.io/docs)
-- [Next.js documentation](https://nextjs.org/docs)
-- [Join the Sanity Community](https://slack.sanity.io)
-- [Learn Sanity](https://www.sanity.io/learn)
+- **Website:** Vercel project with Root Directory `apps/web`. It needs the variables from `apps/web/.env.example`, including `SANITY_REVALIDATE_SECRET`.
+- **Studio:** `pnpm deploy:studio` deploys to Sanity hosting. The app ID is set in `apps/studio/sanity.cli.ts`, and auto-updates are on.
+- **Publish webhook:** set up in sanity.io/manage under API → Webhooks.
+  - URL: `https://www.blackfaldshistoricalsociety.com/api/revalidate`
+  - Triggers: create, update, delete
+  - Secret: the same value as `SANITY_REVALIDATE_SECRET`
