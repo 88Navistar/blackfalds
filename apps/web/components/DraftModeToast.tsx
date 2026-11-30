@@ -1,10 +1,10 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import {
   useDraftModeEnvironment,
   useIsPresentationTool,
 } from "next-sanity/hooks";
-import { useRouter } from "next/navigation";
 import { useEffect, useTransition } from "react";
 import { toast } from "sonner";
 import { disableDraftMode } from "@/app/actions";
@@ -25,7 +25,7 @@ export default function DraftModeToast() {
           env === "live"
             ? "Content is live, refreshing automatically"
             : "Refresh manually to see changes",
-        duration: Infinity,
+        duration: Number.POSITIVE_INFINITY,
         action: {
           label: "Disable",
           onClick: async () => {

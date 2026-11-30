@@ -1,64 +1,64 @@
-import {defineField, defineType} from 'sanity'
+import { defineField, defineType } from "sanity";
 //import {ImagesIcon} from '@sanity/icons'
 
 export const carouselOne = defineType({
-  name: 'carouselOne',
-  type: 'object',
-  title: 'Carousel One',
+  name: "carouselOne",
+  type: "object",
+  title: "Carousel One",
   //icon: ImagesIcon,
   fields: [
     defineField({
-      name: 'title',
-      type: 'string',
-      title: 'Title',
+      name: "title",
+      type: "string",
+      title: "Title",
     }),
     defineField({
-      name: 'description',
-      type: 'text',
-      title: 'Description',
+      name: "description",
+      type: "text",
+      title: "Description",
     }),
     defineField({
-      name: 'size',
-      type: 'string',
-      title: 'Size',
+      name: "size",
+      type: "string",
+      title: "Size",
       options: {
         list: [
-          {title: 'One', value: 'one'},
-          {title: 'Two', value: 'two'},
-          {title: 'Three', value: 'three'},
+          { title: "One", value: "one" },
+          { title: "Two", value: "two" },
+          { title: "Three", value: "three" },
         ],
-        layout: 'radio',
+        layout: "radio",
       },
-      initialValue: 'one',
+      initialValue: "one",
     }),
     defineField({
-      name: 'indicators',
-      type: 'string',
-      title: 'Slide Indicators',
+      name: "indicators",
+      type: "string",
+      title: "Slide Indicators",
       options: {
         list: [
-          {title: 'None', value: 'none'},
-          {title: 'Dots', value: 'dots'},
-          {title: 'Count', value: 'count'},
+          { title: "None", value: "none" },
+          { title: "Dots", value: "dots" },
+          { title: "Count", value: "count" },
         ],
-        layout: 'radio',
+        layout: "radio",
       },
-      initialValue: 'none',
-      description: 'Choose how to indicate carousel progress and position',
+      initialValue: "none",
+      description: "Choose how to indicate carousel progress and position",
     }),
     defineField({
-      name: 'images',
-      type: 'array',
+      name: "images",
+      type: "array",
       of: [
         defineField({
-          name: 'image',
-          title: 'Image',
-          type: 'image',
+          name: "image",
+          title: "Image",
+          type: "image",
           fields: [
             {
-              name: 'alt',
-              type: 'string',
-              title: 'Alternative Text',
+              name: "alt",
+              type: "string",
+              title: "Alternative Text",
             },
           ],
         }),
@@ -67,13 +67,13 @@ export const carouselOne = defineType({
   ],
   preview: {
     select: {
-      title: 'images.0.alt',
+      title: "images.0.alt",
     },
-    prepare({title}) {
+    prepare({ title }) {
       return {
-        title: 'Carousel',
+        title: "Carousel",
         subtitle: title,
-      }
+      };
     },
   },
-})
+});

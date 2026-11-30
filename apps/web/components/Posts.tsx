@@ -1,8 +1,6 @@
 import Link from "next/link";
 
-import DateComponent from "@/components/Date";
 import PostsImage from "@/components/PostsImage";
-import { Post as PostType } from "@/sanity.types";
 import { sanityFetch } from "@/sanity/lib/live";
 import {
   allPostsQuery,
@@ -10,6 +8,7 @@ import {
   morePostsQuery,
   muralMediaQuery,
 } from "@/sanity/lib/queries";
+import type { Post as PostType } from "@/sanity.types";
 
 import { Badge } from "./ui/badge";
 import { Card, CardContent, CardHeader } from "./ui/card";
@@ -19,27 +18,27 @@ const Post = ({ post }: { post: PostType }) => {
 
   return (
     <Card
+      className="dark:bg-brawn-800/40 flex max-w-xl flex-col bg-stone-50 shadow-lg ring-2 ring-lime-900/20 dark:ring-lime-100/20"
       key={_id}
-      className="flex max-w-xl flex-col bg-stone-50 shadow-lg ring-2 ring-lime-900/20 dark:bg-brawn-800/40 dark:ring-lime-100/20"
     >
       <Link
         className="transition-colors hover:text-red-500"
         href={`/projects/${slug}`}
       >
         {coverImage ? (
-          <div className="aspect-[16/9] w-full overflow-hidden rounded-t-lg bg-gold-100 dark:bg-gold-900">
+          <div className="bg-gold-100 dark:bg-gold-900 aspect-[16/9] w-full overflow-hidden rounded-t-lg">
             <div className="flex h-full items-center justify-center transition-all duration-300 hover:scale-105">
               <PostsImage image={coverImage} />
             </div>
           </div>
         ) : (
-          <div className="aspect-[16/9] w-full rounded-t-lg bg-gold-100 dark:bg-gold-900" />
+          <div className="bg-gold-100 dark:bg-gold-900 aspect-[16/9] w-full rounded-t-lg" />
         )}
       </Link>
       <div className="flex flex-1 flex-col">
         <CardHeader className="space-y-2">
           {category && (
-            <Badge variant="green" className="text-sm text-stone-200">
+            <Badge className="text-sm text-stone-200" variant="green">
               {category.name}
             </Badge>
           )}
@@ -107,9 +106,11 @@ export const MorePosts = async ({
   }
 
   return (
-    <div className="mb-4 rounded-lg bg-stone-100/80 p-4 md:p-8 dark:bg-gold-900">
+    <div className="dark:bg-gold-900 mb-4 rounded-lg bg-stone-100/80 p-4 md:p-8">
       <Posts heading={`Recent Posts (${data?.length})`}>
-        {data?.map((post: any) => <Post key={post._id} post={post} />)}
+        {data?.map((post: any) => (
+          <Post key={post._id} post={post} />
+        ))}
       </Posts>
     </div>
   );
@@ -122,7 +123,7 @@ export const FeaturedPosts = async () => {
   }
 
   return (
-    <div className="mb-4 rounded-lg bg-stone-100/80 p-4 md:p-8 dark:bg-gold-900">
+    <div className="dark:bg-gold-900 mb-4 rounded-lg bg-stone-100/80 p-4 md:p-8">
       <Posts
         heading="Featured Projects"
         subHeading="These are some of our favorite projects"
@@ -146,7 +147,7 @@ export const MuralMediaPosts = async ({ skip }: { skip: string }) => {
   }
 
   return (
-    <div className="mb-4 rounded-lg bg-stone-100/80 p-4 md:p-8 dark:bg-gold-900">
+    <div className="dark:bg-gold-900 mb-4 rounded-lg bg-stone-100/80 p-4 md:p-8">
       <Posts
         heading="Mural Media Projects"
         subHeading="More Mural Media Projects from the Iron Ridge Secondary Campus Mural"
@@ -168,7 +169,7 @@ export const AllPosts = async () => {
   }
 
   return (
-    <div className="mb-4 rounded-lg bg-stone-100/80 p-4 md:p-8 dark:bg-gold-900">
+    <div className="dark:bg-gold-900 mb-4 rounded-lg bg-stone-100/80 p-4 md:p-8">
       <Posts
         heading="All Projects"
         subHeading={`The Society's Projects ${data.length} `}

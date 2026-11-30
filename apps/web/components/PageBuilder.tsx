@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { SanityDocument } from "next-sanity";
+import type { SanityDocument } from "next-sanity";
 import { useOptimistic } from "next-sanity/hooks";
 
 import BlockRenderer from "@/components/BlockRenderer";
-import { GetPageQueryResult } from "@/sanity.types";
 import { studioUrl } from "@/sanity/lib/api";
 import { dataAttr } from "@/sanity/lib/utils";
+import type { GetPageQueryResult } from "@/sanity.types";
 
 type PageBuilderPageProps = {
   page: GetPageQueryResult;
@@ -40,14 +40,14 @@ function renderSections(
       data-sanity={dataAttr({
         id: page._id,
         type: page._type,
-        path: `pageBuilder`,
+        path: "pageBuilder",
       }).toString()}
     >
       {pageBuilderSections.map((block: any, index: number) => (
         <BlockRenderer
-          key={block._key}
-          index={index}
           block={block}
+          index={index}
+          key={block._key}
           pageId={page._id}
           pageType={page._type}
         />
@@ -72,8 +72,8 @@ function renderEmptyState(page: GetPageQueryResult) {
         <Link
           className="mr-6 flex items-center gap-2 rounded-full bg-black px-6 py-3 text-white transition-colors duration-200 hover:bg-red-500 focus:bg-cyan-500"
           href={`${studioUrl}/structure/intent/edit/template=page;type=page;path=pageBuilder;id=${page._id}`}
-          target="_blank"
           rel="noopener noreferrer"
+          target="_blank"
         >
           Add content to this page
         </Link>
@@ -99,8 +99,8 @@ export default function PageBuilder({ page }: PageBuilderPageProps) {
     if (action.document.pageBuilder) {
       // Reconcile References. https://www.sanity.io/docs/enabling-drag-and-drop#ffe728eea8c1
       return action.document.pageBuilder.map(
-        section =>
-          currentSections?.find(s => s._key === section?._key) || section
+        (section) =>
+          currentSections?.find((s) => s._key === section?._key) || section
       );
     }
 

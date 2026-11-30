@@ -22,17 +22,17 @@ export default function NavMobile() {
   const pathname = usePathname();
 
   return (
-    <Sheet open={open} onOpenChange={setOpen} aria-label="Menu">
+    <Sheet aria-label="Menu" onOpenChange={setOpen} open={open}>
       <SheetTitle className="sr-only">Menu</SheetTitle>
       <SheetDescription className="sr-only">
         Navigation menu for mobile devices
       </SheetDescription>
       <SheetTrigger asChild className="md:hidden">
-        <Button variant="ghost" size="icon" aria-label="Open main menu">
+        <Button aria-label="Open main menu" size="icon" variant="ghost">
           <Menu className="h-6 w-6" />
         </Button>
       </SheetTrigger>
-      <SheetContent side="left" className="flex w-[300px] flex-col p-2">
+      <SheetContent className="flex w-[300px] flex-col p-2" side="left">
         <div className="flex items-center justify-between py-4">
           <div className="flex items-center gap-4">
             <ModeToggle />
@@ -49,23 +49,23 @@ export default function NavMobile() {
         <Separator className="bg-pacific-7" decorative />
 
         <nav className="mt-4 flex flex-col space-y-4">
-          {navItems.map(item => (
+          {navItems.map((item) => (
             <div key={item.href}>
               {item.children ? (
                 <div className="space-y-3">
-                  <span className="px-2 text-sm font-medium text-muted-foreground">
+                  <span className="text-muted-foreground px-2 text-sm font-medium">
                     {item.label}
                   </span>
                   <div className="flex flex-col space-y-2 pl-3">
-                    {item.children.map(child => (
+                    {item.children.map((child) => (
                       <Link
-                        key={child.href}
-                        href={child.href}
-                        className={`rounded-md p-2 text-foreground/70 transition-colors hover:text-foreground ${
+                        className={`text-foreground/70 hover:text-foreground rounded-md p-2 transition-colors ${
                           pathname === child.href
                             ? "bg-pacific-7 text-slate-50"
                             : "hover:bg-pacific-7/10"
                         }`}
+                        href={child.href}
+                        key={child.href}
                         onClick={() => setOpen(false)}
                       >
                         {child.label}
@@ -75,12 +75,12 @@ export default function NavMobile() {
                 </div>
               ) : (
                 <Link
-                  href={item.href}
-                  className={`rounded-md p-2 text-foreground/70 transition-colors hover:text-foreground ${
+                  className={`text-foreground/70 hover:text-foreground rounded-md p-2 transition-colors ${
                     pathname === item.href
                       ? "bg-pacific-7 text-slate-50"
                       : "hover:bg-pacific-7/10"
                   }`}
+                  href={item.href}
                   onClick={() => setOpen(false)}
                 >
                   {item.label}

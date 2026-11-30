@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 interface CitationProps {
+  children: React.ReactNode;
   value: {
     _type: "citation";
     _key: string;
@@ -10,7 +11,6 @@ interface CitationProps {
       title: string;
     };
   };
-  children: React.ReactNode;
 }
 
 export function Citation({ value, children }: CitationProps) {
@@ -18,8 +18,8 @@ export function Citation({ value, children }: CitationProps) {
     <span className="group inline-flex items-baseline">
       {children}
       <Link
-        href={`/resources/mural-sources#citation-${value.citation._id}`}
         className="ml-0.5 text-sm text-stone-500 hover:text-stone-800 dark:hover:text-stone-300"
+        href={`/resources/mural-sources#citation-${value.citation._id}`}
       >
         [{value.citation.citationNumber}]
       </Link>

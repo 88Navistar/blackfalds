@@ -1,16 +1,15 @@
 import { stegaClean } from "@sanity/client/stega";
-import { Metadata } from "next";
+import type { Metadata } from "next";
 import Image from "next/image";
-import { notFound } from "next/navigation";
 import Script from "next/script";
-import { BreadcrumbList, WithContext } from "schema-dts";
+import type { BreadcrumbList, WithContext } from "schema-dts";
 
 import { ContainerMD } from "@/components/ContainerMD";
 import CustomPortableText from "@/components/PortableText";
-import { ContactPage as ContactPageType } from "@/sanity.types";
 import { sanityFetch } from "@/sanity/lib/live";
 import { contactPageQuery } from "@/sanity/lib/queries";
 import { urlForImage } from "@/sanity/lib/utils";
+import type { ContactPage as ContactPageType } from "@/sanity.types";
 
 const breadcrumbListContact: WithContext<BreadcrumbList> = {
   "@context": "https://schema.org",
@@ -51,18 +50,18 @@ export default async function ContactPage() {
   return (
     <>
       <Script
-        id="breadcrumb-list"
-        type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(breadcrumbListContact),
         }}
+        id="breadcrumb-list"
+        type="application/ld+json"
       />
       <ContainerMD className="flex flex-col items-center py-16">
         <div className="max-w-prose">
-          <h1 className="py-4 font-headings text-fluid-2xl font-bold text-pretty md:text-fluid-2xl">
+          <h1 className="font-headings text-fluid-2xl md:text-fluid-2xl py-4 font-bold text-pretty">
             {contactPage?.title}
           </h1>
-          <p className="pb-4 font-headings text-fluid-lg text-pretty">
+          <p className="font-headings text-fluid-lg pb-4 text-pretty">
             {contactPage?.description || ""}
           </p>
         </div>
@@ -72,16 +71,16 @@ export default async function ContactPage() {
           </div>
           <div className="flex-shrink-0 md:max-w-[40%]">
             <Image
-              src={urlForImage(contactPage?.image)?.url() || ""}
               alt={stegaClean(contactPage?.image?.alt || "")}
-              width={
-                contactPage?.image?.asset?.metadata?.dimensions?.width || 0
-              }
+              className="rounded-lg"
               height={
                 contactPage?.image?.asset?.metadata?.dimensions?.height || 0
               }
-              className="rounded-lg"
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+              src={urlForImage(contactPage?.image)?.url() || ""}
+              width={
+                contactPage?.image?.asset?.metadata?.dimensions?.width || 0
+              }
             />
           </div>
         </div>

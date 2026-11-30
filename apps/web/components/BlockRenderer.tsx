@@ -43,17 +43,17 @@ export default function BlockRenderer({
   if (typeof Blocks[block._type] !== "undefined") {
     return (
       <div
-        key={block._key}
         data-sanity={dataAttr({
           id: pageId,
           type: pageType,
           path: `pageBuilder[_key=="${block._key}"]`,
         }).toString()}
+        key={block._key}
       >
         {React.createElement(Blocks[block._type], {
           key: block._key,
-          block: block,
-          index: index,
+          block,
+          index,
         })}
       </div>
     );

@@ -13,8 +13,8 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel";
 import { cn } from "@/lib/utils";
-import { SanityImageAsset } from "@/sanity.types";
 import { urlFor } from "@/sanity/lib/utils";
+import type { SanityImageAsset } from "@/sanity.types";
 
 const CAROUSEL_SIZES = {
   one: "basis-full",
@@ -35,11 +35,11 @@ type SanityImage = {
   images?: SanityImageAsset[];
 };
 interface Carousel1Props {
-  title: string;
   description: string;
-  size: CarouselSize;
-  indicators: "none" | "dots" | "count";
   images?: SanityImage[];
+  indicators: "none" | "dots" | "count";
+  size: CarouselSize;
+  title: string;
 }
 
 export default function CarouselOne({ block }: { block: Carousel1Props }) {
@@ -55,7 +55,7 @@ export default function CarouselOne({ block }: { block: Carousel1Props }) {
   return (
     <div className="my-8 md:my-16">
       <ContainerBlock className="bg-gold-100 dark:bg-gold-900">
-        <BlockHeadingDark title={title} description={description} />
+        <BlockHeadingDark description={description} title={title} />
         {images && images.length > 0 && (
           <Carousel className="">
             <CarouselContent className="">
@@ -66,8 +66,8 @@ export default function CarouselOne({ block }: { block: Carousel1Props }) {
 
                 return (
                   <CarouselItem
-                    key={`${index}-${image.alt}`}
                     className={CAROUSEL_SIZES[stegaClean(size)]}
+                    key={`${index}-${image.alt}`}
                   >
                     {image && (
                       <div className="space-y-2">
@@ -78,18 +78,18 @@ export default function CarouselOne({ block }: { block: Carousel1Props }) {
                           style={{ aspectRatio }}
                         >
                           <Image
-                            className="object-cover"
-                            src={urlFor(image)?.url() || ""}
                             alt={image.alt || ""}
+                            blurDataURL={image.asset?.metadata?.lqip || ""}
+                            className="object-cover"
                             fill
                             placeholder="blur"
-                            blurDataURL={image.asset?.metadata?.lqip || ""}
-                            sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
                             quality={90}
+                            sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+                            src={urlFor(image)?.url() || ""}
                           />
                         </div>
                         {image.alt && (
-                          <p className="prose-sm text-center prose-stone dark:prose-invert">
+                          <p className="prose-sm prose-stone dark:prose-invert text-center">
                             {image.alt}
                           </p>
                         )}
@@ -100,12 +100,12 @@ export default function CarouselOne({ block }: { block: Carousel1Props }) {
               })}
             </CarouselContent>
             <CarouselPrevious
-              variant="secondary"
               className="-left-3 md:-left-8 xl:-left-12"
+              variant="secondary"
             />
             <CarouselNext
-              variant="secondary"
               className="-right-3 md:-right-8 xl:-right-12"
+              variant="secondary"
             />
             {stegaIndicators !== "none" && (
               <div className="flex w-full justify-center">

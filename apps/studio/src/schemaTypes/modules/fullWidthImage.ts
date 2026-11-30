@@ -1,48 +1,48 @@
-import {defineField, defineType} from 'sanity'
+import { defineField, defineType } from "sanity";
 
 export const fullWidthImage = defineType({
-  name: 'fullWidthImage',
-  title: 'Full Width Image',
-  type: 'object',
+  name: "fullWidthImage",
+  title: "Full Width Image",
+  type: "object",
   fields: [
     defineField({
-      name: 'title',
-      title: 'Title',
-      type: 'string',
+      name: "title",
+      title: "Title",
+      type: "string",
     }),
     defineField({
-      name: 'description',
-      title: 'Description',
-      type: 'text',
+      name: "description",
+      title: "Description",
+      type: "text",
     }),
     defineField({
-      name: 'image',
-      title: 'Image',
-      type: 'image',
-      options: {hotspot: true},
+      name: "image",
+      title: "Image",
+      type: "image",
+      options: { hotspot: true },
       fields: [
         {
-          name: 'alt',
-          title: 'Alternative Text',
-          type: 'string',
+          name: "alt",
+          title: "Alternative Text",
+          type: "string",
         },
       ],
     }),
     defineField({
-      name: 'caption',
-      title: 'Caption',
-      type: 'string',
+      name: "caption",
+      title: "Caption",
+      type: "string",
     }),
   ],
   preview: {
     select: {
-      title: 'title',
-      media: 'image',
+      title: "title",
+      media: "image",
     },
-    prepare: ({title, media}) => ({
-      title: 'Full Width Image',
+    prepare: ({ title, media }) => ({
+      title: "Full Width Image",
       subtitle: title,
-      media: media,
+      media,
     }),
   },
-})
+});

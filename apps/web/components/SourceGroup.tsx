@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import {
   Table,
   TableBody,
@@ -6,8 +7,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Source, SourceGroup as SourceGroupType } from "@/sanity.types";
-import { useEffect } from "react";
+import type { Source, SourceGroup as SourceGroupType } from "@/sanity.types";
 
 type SourceGroupProps = {
   sourceGroup: SourceGroupType;
@@ -41,7 +41,7 @@ export default function SourceGroup({ block, index }: SourceGroupProps) {
 
   return (
     <div className="rounded-md border">
-      <Table className="[&_tbody_tr]:!hover:bg-transparent [&_tr]:hover:!bg-transparent [&_tr:hover]:bg-transparent">
+      <Table className="[&_tr]:hover:!bg-transparent [&_tr:hover]:bg-transparent">
         <TableHeader>
           <TableRow>
             <TableHead className="w-[100px]">Citation #</TableHead>
@@ -53,9 +53,9 @@ export default function SourceGroup({ block, index }: SourceGroupProps) {
         <TableBody>
           {block.sources.map((source: Source, index: number) => (
             <TableRow
-              key={source._id}
+              className={`${index % 2 === 0 ? "bg-muted/50" : "bg-background"} transition-colors duration-300`}
               id={`citation-${source._id}`}
-              className={` ${index % 2 === 0 ? "bg-muted/50" : "bg-background"} !hover:bg-transparent transition-colors duration-300`}
+              key={source._id}
             >
               <TableCell className="font-medium">
                 <sup>[{source.citationNumber}]</sup>

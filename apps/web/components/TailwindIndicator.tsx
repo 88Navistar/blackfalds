@@ -1,6 +1,8 @@
 export function TailwindIndicator() {
   // eslint-disable-next-line no-undef
-  if (process.env.NODE_ENV === "production") return null;
+  if (process.env.NODE_ENV === "production") {
+    return null;
+  }
 
   return (
     <div className="fixed right-4 bottom-4 z-50 flex size-6 items-center justify-center rounded-full bg-slate-800 p-3 font-mono text-xs text-white">

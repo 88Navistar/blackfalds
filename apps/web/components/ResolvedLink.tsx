@@ -3,9 +3,9 @@ import Link from "next/link";
 import { linkResolver } from "@/sanity/lib/utils";
 
 interface ResolvedLinkProps {
-  link: any;
   children: React.ReactNode;
   className?: string;
+  link: any;
 }
 
 export default function ResolvedLink({
@@ -19,10 +19,10 @@ export default function ResolvedLink({
   if (typeof resolvedLink === "string") {
     return (
       <Link
-        href={resolvedLink}
-        target={link?.openInNewTab ? "_blank" : undefined}
-        rel={link?.openInNewTab ? "noopener noreferrer" : undefined}
         className={className}
+        href={resolvedLink}
+        rel={link?.openInNewTab ? "noopener noreferrer" : undefined}
+        target={link?.openInNewTab ? "_blank" : undefined}
       >
         {children}
       </Link>

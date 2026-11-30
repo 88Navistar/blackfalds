@@ -1,68 +1,67 @@
-import {defineField, defineType} from 'sanity'
-import {IMAGE_ALIGN} from '../shared/imageVariants'
-import {IMAGE_WIDTH} from '../shared/imageVariants'
+import { defineField, defineType } from "sanity";
+import { IMAGE_ALIGN, IMAGE_WIDTH } from "../shared/imageVariants";
 
 export const textWrapImage = defineType({
-  name: 'textWrapImage',
-  title: 'Text Wrap Image',
-  type: 'object',
+  name: "textWrapImage",
+  title: "Text Wrap Image",
+  type: "object",
   fields: [
     defineField({
-      name: 'image',
-      title: 'Image',
-      type: 'image',
+      name: "image",
+      title: "Image",
+      type: "image",
       options: {
         hotspot: true,
       },
       fields: [
         {
-          name: 'alt',
-          title: 'Alternative Text',
-          type: 'string',
-          description: 'Important for SEO and accessibility.',
+          name: "alt",
+          title: "Alternative Text",
+          type: "string",
+          description: "Important for SEO and accessibility.",
         },
         {
-          name: 'caption',
-          title: 'Caption',
-          type: 'string',
+          name: "caption",
+          title: "Caption",
+          type: "string",
         },
       ],
     }),
     defineField({
-      name: 'content',
-      title: 'Content',
-      type: 'blockContent',
+      name: "content",
+      title: "Content",
+      type: "blockContent",
     }),
     defineField({
-      name: 'alignment',
-      title: 'Alignment',
-      type: 'string',
+      name: "alignment",
+      title: "Alignment",
+      type: "string",
       options: {
         list: IMAGE_ALIGN,
-        layout: 'radio',
+        layout: "radio",
       },
-      initialValue: 'left',
+      initialValue: "left",
     }),
     defineField({
-      name: 'width',
-      title: 'Width',
-      type: 'string',
+      name: "width",
+      title: "Width",
+      type: "string",
       options: {
         list: IMAGE_WIDTH,
-        layout: 'radio',
+        layout: "radio",
       },
-      initialValue: 'medium',
+      initialValue: "medium",
     }),
   ],
   preview: {
     select: {
-      media: 'image',
+      media: "image",
     },
-    prepare({media}) {
+    prepare({ media }) {
       return {
-        title: 'Text Wrap Image',
+        title: "Text Wrap Image",
         media,
-      }
+      };
     },
   },
-})
+});

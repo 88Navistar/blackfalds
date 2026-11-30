@@ -11,7 +11,7 @@ export default function HistoricalFact({ fact }: HistoricalFactProps) {
     <div className="flex items-start gap-6 py-6">
       {/* Year Box */}
       <div className="shrink-0">
-        <div className="flex h-16 w-16 items-center justify-center rounded-md bg-gold-900 md:h-24 md:w-24 dark:bg-gold-100 dark:text-slate-50">
+        <div className="bg-gold-900 dark:bg-gold-100 flex h-16 w-16 items-center justify-center rounded-md md:h-24 md:w-24 dark:text-slate-50">
           <span className="font-headings text-lg font-bold text-stone-200 md:text-2xl dark:text-stone-800">
             {fact.year}
           </span>
@@ -23,7 +23,7 @@ export default function HistoricalFact({ fact }: HistoricalFactProps) {
         <h3 className="font-headings text-lg font-semibold md:text-2xl">
           {fact.title}
         </h3>
-        <p className="text-sm text-muted-foreground md:text-base">
+        <p className="text-muted-foreground text-sm md:text-base">
           {fact.snippet}
         </p>
       </div>

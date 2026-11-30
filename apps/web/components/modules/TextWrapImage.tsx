@@ -23,13 +23,13 @@ export default function TextWrapImage({
     <div className="mx-auto max-w-7xl">
       <div className="relative mx-auto max-w-3xl">
         <Image
+          alt={stegaClean(image.alt || "Historical Image")}
           className={stegaClean(
             `float-${alignment} ${IMAGE_WIDTH_CLASSES[width]} mx-4 mt-2 mb-4`
           )}
-          src={urlForImage(image)?.url() || ""}
-          alt={stegaClean(image.alt || "Historical Image")}
-          width={image.asset?.metadata?.dimensions?.width || 200}
           height={image.asset?.metadata?.dimensions?.height || 200}
+          src={urlForImage(image)?.url() || ""}
+          width={image.asset?.metadata?.dimensions?.width || 200}
         />
         <div className="px-2 text-balance sm:px-4">
           <CustomPortableText value={content} />
@@ -40,8 +40,8 @@ export default function TextWrapImage({
 }
 
 interface TextWrapImageProps {
-  image: any;
-  content: any;
   alignment: ImageAlignment;
+  content: any;
+  image: any;
   width: ImageWidth;
 }

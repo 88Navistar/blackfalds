@@ -2,7 +2,7 @@ import type { Metadata, ResolvingMetadata } from "next";
 import { notFound } from "next/navigation";
 import Script from "next/script";
 import { Suspense } from "react";
-import { Article, BreadcrumbList, WithContext } from "schema-dts";
+import type { Article, BreadcrumbList, WithContext } from "schema-dts";
 
 import Avatar from "@/components/Avatar";
 import { ContainerMD } from "@/components/ContainerMD";
@@ -12,6 +12,7 @@ import { MorePosts, MuralMediaPosts } from "@/components/Posts";
 import { sanityFetch } from "@/sanity/lib/live";
 import { postPagesSlugs, postQuery } from "@/sanity/lib/queries";
 import { resolveOpenGraphImage, urlForImage } from "@/sanity/lib/utils";
+
 type Props = {
   params: Promise<{ slug: string }>;
 };
@@ -101,61 +102,59 @@ export default async function PostPage(props: Props) {
       "@id": `https://www.blackfaldshistoricalsociety.com/projects/${post.slug}`,
     },
   };
-  const breadcrumbList = (post: any): WithContext<BreadcrumbList> => {
-    return {
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      "@id": `https://www.blackfaldshistoricalsociety.com/projects/${post.slug}`,
-      itemListElement: [
-        {
-          "@type": "ListItem",
-          position: 1,
+  const breadcrumbList = (post: any): WithContext<BreadcrumbList> => ({
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "@id": `https://www.blackfaldshistoricalsociety.com/projects/${post.slug}`,
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Home",
+        item: {
           name: "Home",
-          item: {
-            name: "Home",
-            "@type": "WebPage",
-            "@id": "https://www.blackfaldshistoricalsociety.com",
-          },
+          "@type": "WebPage",
+          "@id": "https://www.blackfaldshistoricalsociety.com",
         },
-        {
-          "@type": "ListItem",
-          position: 2,
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "Projects",
+        item: {
           name: "Projects",
-          item: {
-            name: "Projects",
-            "@type": "WebPage",
-            "@id": "https://www.blackfaldshistoricalsociety.com/projects",
-          },
+          "@type": "WebPage",
+          "@id": "https://www.blackfaldshistoricalsociety.com/projects",
         },
-        {
-          "@type": "ListItem",
-          position: 3,
+      },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: post.title,
+        item: {
           name: post.title,
-          item: {
-            name: post.title,
-            "@type": "WebPage",
-            "@id": `https://www.blackfaldshistoricalsociety.com/projects/${post.slug}`,
-          },
+          "@type": "WebPage",
+          "@id": `https://www.blackfaldshistoricalsociety.com/projects/${post.slug}`,
         },
-      ],
-    };
-  };
+      },
+    ],
+  });
   //console.log(blogPosting);
   return (
     <>
       <Script
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(blogPosting) }}
         id="blog-posting"
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(blogPosting) }}
       />
       <Script
-        id="breadcrumb-list-project-slug"
-        type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(breadcrumbList(post)),
         }}
+        id="breadcrumb-list-project-slug"
+        type="application/ld+json"
       />
-      <div className="bg-stone-50 px-2 dark:bg-brawn-950">
+      <div className="dark:bg-brawn-950 bg-stone-50 px-2">
         <div className="my-12 space-y-12 lg:my-24">
           <div className="space-y-6">
             <ContainerMD className="space-y-6 border-b border-gray-100 pb-6">
@@ -166,7 +165,7 @@ export default async function PostPage(props: Props) {
                 {post.author &&
                   post.author.firstName &&
                   post.author.lastName && (
-                    <Avatar person={post.author} date={post.date} />
+                    <Avatar date={post.date} person={post.author} />
                   )}
               </div>
             </ContainerMD>
@@ -178,16 +177,15 @@ export default async function PostPage(props: Props) {
             </article>
           </div>
         </div>
-        <div className="border-t border-gray-100 bg-gold-100 dark:bg-gold-900">
+        <div className="bg-gold-100 dark:bg-gold-900 border-t border-gray-100">
           <ContainerMD className="my-12 grid gap-12 lg:my-24">
             <aside>
               <Suspense>
-                {(() => {
-                  return post.category?.slug?.current === "mural-media" ||
-                    post.category?.slug?.current === "iron-ridge-mural"
+                {(() =>
+                  post.category?.slug?.current === "mural-media" ||
+                  post.category?.slug?.current === "iron-ridge-mural"
                     ? MuralMediaPosts({ skip: post._id })
-                    : MorePosts({ skip: post._id, limit: 2 });
-                })()}
+                    : MorePosts({ skip: post._id, limit: 2 }))()}
               </Suspense>
             </aside>
           </ContainerMD>

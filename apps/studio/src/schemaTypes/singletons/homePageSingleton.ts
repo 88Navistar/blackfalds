@@ -1,40 +1,40 @@
-import {defineField, defineType} from 'sanity'
-import {HomeIcon} from '@sanity/icons'
+import { HomeIcon } from "@sanity/icons";
+import { defineField, defineType } from "sanity";
 export const homePageSingleton = defineType({
-  name: 'homePageSingleton',
-  title: 'Home Page',
-  type: 'document',
+  name: "homePageSingleton",
+  title: "Home Page",
+  type: "document",
   icon: HomeIcon,
   fields: [
     defineField({
-      name: 'hero',
-      title: 'Hero Options',
-      description: 'First hero will be displayed on the home page',
-      type: 'array',
-      of: [{type: 'heroBlock'}],
+      name: "hero",
+      title: "Hero Options",
+      description: "First hero will be displayed on the home page",
+      type: "array",
+      of: [{ type: "heroBlock" }],
     }),
     defineField({
-      name: 'carouselOne',
-      title: 'Carousel One',
-      type: 'carouselOne',
+      name: "carouselOne",
+      title: "Carousel One",
+      type: "carouselOne",
     }),
     defineField({
-      name: 'historicalFacts',
-      title: 'Historical Facts',
-      type: 'array',
-      of: [{type: 'reference', to: [{type: 'historicalFact'}]}],
+      name: "historicalFacts",
+      title: "Historical Facts",
+      type: "array",
+      of: [{ type: "reference", to: [{ type: "historicalFact" }] }],
     }),
   ],
   preview: {
     select: {
-      title: 'hero.title',
-      subtitle: 'hero.subtitle',
+      title: "hero.title",
+      subtitle: "hero.subtitle",
     },
-    prepare({title, subtitle}) {
+    prepare({ title, subtitle }) {
       return {
-        title: title || 'Home Page',
-        subtitle: subtitle || 'Home Page',
-      }
+        title: title || "Home Page",
+        subtitle: subtitle || "Home Page",
+      };
     },
   },
-})
+});

@@ -4,13 +4,14 @@ import TextWrapImage from "@/components/modules/TextWrapImage";
 import CustomPortableText from "@/components/PortableText";
 
 import Acknowledgement from "./Acknowledgement";
+
 type Module<T = any> = {
   _type: string;
   _key: string;
 } & T;
 
 export function ModuleContent({ module }: { module: Module }) {
-  if (!module || !module._type) {
+  if (!(module && module._type)) {
     return null;
   }
   switch (module._type) {
@@ -21,7 +22,7 @@ export function ModuleContent({ module }: { module: Module }) {
     case "moduleBlock":
       return (
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-center px-4 lg:px-0">
-          <CustomPortableText value={module.content} key={module._key} />
+          <CustomPortableText key={module._key} value={module.content} />
         </div>
       );
     case "textWrapImage":
@@ -34,13 +35,13 @@ export function ModuleContent({ module }: { module: Module }) {
 }
 
 export default function Modules({ modules = [] }: { modules?: Module[] }) {
-  if (!modules || !Array.isArray(modules)) {
+  if (!(modules && Array.isArray(modules))) {
     return null;
   }
 
   return (
     <div className="relative w-full overflow-hidden">
-      {modules.map(module => (
+      {modules.map((module) => (
         <ModuleContent key={module._key} module={module} />
       ))}
     </div>

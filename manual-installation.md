@@ -178,18 +178,15 @@ To deploy your Sanity Studio, follow these steps:
 2. Visit [Vercel's dashboard](https://vercel.com/dashboard) and click on "New Project".
 
 3. Import your Git repository:
-
    - Select your Git provider (GitHub, GitLab, or Bitbucket)
    - Choose the repository containing your Next.js app
 
 4. Configure your project:
-
    - **Set the Root Directory to the directory of your Next.js app**
    - Vercel will automatically detect that it's a Next.js app
    - Adjust the build settings if needed (usually not necessary for Next.js apps)
 
 5. Set up environment variables:
-
    - Click on "Environment Variables"
    - Add all the variables from your `.env` file. Don't forget to set `NEXT_PUBLIC_SANITY_STUDIO_URL` the url of your deployed studio.
 

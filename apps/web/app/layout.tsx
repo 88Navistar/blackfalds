@@ -13,7 +13,7 @@ import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import { TailwindIndicator } from "@/components/TailwindIndicator";
 import * as demo from "@/sanity/lib/demo";
-import { sanityFetch, SanityLive } from "@/sanity/lib/live";
+import { SanityLive, sanityFetch } from "@/sanity/lib/live";
 import { settingsQuery } from "@/sanity/lib/queries";
 import { resolveOpenGraphImage } from "@/sanity/lib/utils";
 
@@ -74,15 +74,15 @@ export default async function RootLayout({
 
   return (
     <html
-      lang="en"
       className={`${inter.variable} ${crimson.variable} text-stone-900 dark:text-stone-100`}
+      lang="en"
     >
       <body>
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
-          enableSystem
           disableTransitionOnChange
+          enableSystem
         >
           <section className="min-h-screen pt-24">
             {/* The <Toaster> component is responsible for rendering toast notifications used in /app/client-utils.ts and /app/components/DraftModeToast.tsx */}

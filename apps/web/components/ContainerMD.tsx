@@ -1,8 +1,9 @@
 import { cn } from "@/lib/utils";
+
 interface ContainerMDProps {
+  children?: React.ReactNode;
   className?: string;
   props?: any;
-  children?: React.ReactNode;
 }
 export function ContainerMD({
   className,

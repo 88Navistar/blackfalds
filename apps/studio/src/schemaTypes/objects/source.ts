@@ -1,33 +1,33 @@
-import {defineType, defineField, defineArrayMember} from 'sanity'
+import { defineField, defineType } from "sanity";
 
 export const source = defineType({
-  name: 'source',
-  title: 'Source',
-  type: 'document',
+  name: "source",
+  title: "Source",
+  type: "document",
   fields: [
     defineField({
-      name: 'citationNumber',
-      title: 'Citation Number',
-      type: 'number',
+      name: "citationNumber",
+      title: "Citation Number",
+      type: "number",
       // validation: (Rule) => Rule.required().min(1),
     }),
     defineField({
-      name: 'author',
-      title: 'Author',
-      type: 'string',
+      name: "author",
+      title: "Author",
+      type: "string",
       // validation: (Rule) => Rule.required(),
     }),
     defineField({
-      name: 'title',
-      title: 'Title',
-      type: 'string',
+      name: "title",
+      title: "Title",
+      type: "string",
       // validation: (Rule) => Rule.required(),
     }),
     defineField({
-      name: 'publicationDetails',
-      title: 'Publication Details',
-      type: 'string',
-      description: 'Publisher, location, year, etc.',
+      name: "publicationDetails",
+      title: "Publication Details",
+      type: "string",
+      description: "Publisher, location, year, etc.",
     }),
     // defineField({
     //   name: 'jsonld',
@@ -46,16 +46,16 @@ export const source = defineType({
   ],
   preview: {
     select: {
-      title: 'title',
-      subtitle: 'author',
-      number: 'citationNumber',
+      title: "title",
+      subtitle: "author",
+      number: "citationNumber",
     },
     prepare(selection) {
-      const {title, subtitle, number} = selection
+      const { title, subtitle, number } = selection;
       return {
         title: `[${number}] ${title}`,
         subtitle,
-      }
+      };
     },
   },
-})
+});

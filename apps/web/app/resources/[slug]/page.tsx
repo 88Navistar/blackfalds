@@ -1,13 +1,12 @@
-import { Metadata } from "next";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Script from "next/script";
-import { BreadcrumbList, WithContext } from "schema-dts";
 
 import { ContainerMD } from "@/components/ContainerMD";
 import PageBuilderPage from "@/components/PageBuilder";
-import { GetResourcePageQueryResult } from "@/sanity.types";
 import { sanityFetch } from "@/sanity/lib/live";
 import { getResourcePageQuery, resourcePagesSlugs } from "@/sanity/lib/queries";
+import type { GetResourcePageQueryResult } from "@/sanity.types";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -56,53 +55,51 @@ export default async function ResourcePage(props: Props) {
   if (!resourcePage?._id) {
     return notFound();
   }
-  const breadcrumbListResource = (resourcePage: any) => {
-    return {
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      "@id": `https://www.blackfaldshistoricalsociety.com/resources/${resourcePage.slug}`,
-      itemListElement: [
-        {
-          "@type": "ListItem",
-          position: 1,
+  const breadcrumbListResource = (resourcePage: any) => ({
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "@id": `https://www.blackfaldshistoricalsociety.com/resources/${resourcePage.slug}`,
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Home",
+        item: {
           name: "Home",
-          item: {
-            name: "Home",
-            "@type": "WebPage",
-            "@id": "https://www.blackfaldshistoricalsociety.com/",
-          },
+          "@type": "WebPage",
+          "@id": "https://www.blackfaldshistoricalsociety.com/",
         },
-        {
-          "@type": "ListItem",
-          position: 2,
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "Resources",
+        item: {
           name: "Resources",
-          item: {
-            name: "Resources",
-            "@type": "WebPage",
-            "@id": "https://www.blackfaldshistoricalsociety.com/resources",
-          },
+          "@type": "WebPage",
+          "@id": "https://www.blackfaldshistoricalsociety.com/resources",
         },
-        {
-          "@type": "ListItem",
-          position: 3,
+      },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: resourcePage.name,
+        item: {
           name: resourcePage.name,
-          item: {
-            name: resourcePage.name,
-            "@type": "WebPage",
-            "@id": `https://www.blackfaldshistoricalsociety.com/resources/${resourcePage.slug}`,
-          },
+          "@type": "WebPage",
+          "@id": `https://www.blackfaldshistoricalsociety.com/resources/${resourcePage.slug}`,
         },
-      ],
-    };
-  };
+      },
+    ],
+  });
   return (
     <>
       <Script
-        id="breadcrumb-list-resource-slug"
-        type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(breadcrumbListResource(resourcePage)),
         }}
+        id="breadcrumb-list-resource-slug"
+        type="application/ld+json"
       />
       <ContainerMD>
         <h1 className="pt-12 text-4xl font-bold">{resourcePage.name}</h1>

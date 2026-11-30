@@ -1,7 +1,7 @@
-import { Metadata } from "next";
+import type { Metadata } from "next";
 import Script from "next/script";
 import { Suspense } from "react";
-import { BreadcrumbList, WithContext } from "schema-dts";
+import type { BreadcrumbList, WithContext } from "schema-dts";
 
 import Books from "@/components/Books";
 import { ContainerMD } from "@/components/ContainerMD";
@@ -11,49 +11,47 @@ export const metadata: Metadata = {
   description:
     "A collection of projects and initiatives by the Blackfalds & Area Historical Society.",
 };
-const breadcrumbList = (): WithContext<BreadcrumbList> => {
-  return {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    "@id": "https://www.blackfaldshistoricalsociety.com/projects",
-    itemListElement: [
-      {
-        "@type": "ListItem",
-        position: 1,
+const breadcrumbList = (): WithContext<BreadcrumbList> => ({
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "@id": "https://www.blackfaldshistoricalsociety.com/projects",
+  itemListElement: [
+    {
+      "@type": "ListItem",
+      position: 1,
+      name: "Home",
+      item: {
         name: "Home",
-        item: {
-          name: "Home",
-          "@type": "WebPage",
-          "@id": "https://www.blackfaldshistoricalsociety.com",
-        },
+        "@type": "WebPage",
+        "@id": "https://www.blackfaldshistoricalsociety.com",
       },
-      {
-        "@type": "ListItem",
-        position: 2,
+    },
+    {
+      "@type": "ListItem",
+      position: 2,
+      name: "Projects",
+      item: {
         name: "Projects",
-        item: {
-          name: "Projects",
-          "@type": "WebPage",
-          "@id": "https://www.blackfaldshistoricalsociety.com/projects",
-        },
+        "@type": "WebPage",
+        "@id": "https://www.blackfaldshistoricalsociety.com/projects",
       },
-    ],
-  };
-};
+    },
+  ],
+});
 export default async function ProjectsPage() {
   return (
     <>
       <Script
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbList()) }}
         id="breadcrumb-list-project-page"
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbList()) }}
       />
       <ContainerMD className="flex flex-col items-center pt-16">
         <div className="max-w-prose">
-          <h1 className="py-4 font-headings text-fluid-2xl font-bold text-pretty md:text-fluid-2xl">
+          <h1 className="font-headings text-fluid-2xl md:text-fluid-2xl py-4 font-bold text-pretty">
             Projects and Initiatives
           </h1>
-          <p className="pb-4 font-headings text-fluid-lg text-pretty">
+          <p className="font-headings text-fluid-lg pb-4 text-pretty">
             A collection of projects and initiatives by the Blackfalds & Area
             Historical Society.
           </p>

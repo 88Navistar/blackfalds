@@ -23,7 +23,6 @@ export default function Avatar({ person, date }: Props) {
             alt={picture?.alt || ""}
             className="h-full rounded-full object-cover"
             height={48}
-            width={48}
             src={
               urlForImage(picture)
                 ?.height(96)
@@ -31,6 +30,7 @@ export default function Avatar({ person, date }: Props) {
                 .fit("crop")
                 .url() as string
             }
+            width={48}
           />
         </div>
       ) : (

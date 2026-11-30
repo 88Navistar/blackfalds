@@ -1,116 +1,116 @@
-import {defineField, defineType} from 'sanity'
+import { defineField, defineType } from "sanity";
 
 export const heroBlock = defineType({
-  name: 'heroBlock',
-  title: 'Hero Block',
-  type: 'object',
+  name: "heroBlock",
+  title: "Hero Block",
+  type: "object",
   fields: [
     defineField({
-      name: 'hero',
-      title: 'Hero Type',
-      type: 'object',
+      name: "hero",
+      title: "Hero Type",
+      type: "object",
       options: {
         collapsible: true,
         collapsed: false,
       },
       fields: [
         defineField({
-          name: 'type',
-          title: 'Select Hero Type',
-          type: 'string',
+          name: "type",
+          title: "Select Hero Type",
+          type: "string",
           options: {
             list: [
-              {title: 'Full Width', value: 'fullWidth'},
-              {title: 'Half Width', value: 'halfWidth'},
-              {title: 'Video Hero', value: 'video'},
+              { title: "Full Width", value: "fullWidth" },
+              { title: "Half Width", value: "halfWidth" },
+              { title: "Video Hero", value: "video" },
             ],
           },
         }),
         // Conditional fields based on type
         defineField({
-          name: 'fullWidth',
-          type: 'object',
-          hidden: ({parent}) => parent?.type !== 'fullWidth',
+          name: "fullWidth",
+          type: "object",
+          hidden: ({ parent }) => parent?.type !== "fullWidth",
           fields: [
             defineField({
-              name: 'title',
-              title: 'Title',
-              type: 'string',
+              name: "title",
+              title: "Title",
+              type: "string",
             }),
             defineField({
-              name: 'tagline',
-              title: 'Tagline',
-              type: 'text',
+              name: "tagline",
+              title: "Tagline",
+              type: "text",
             }),
             defineField({
-              name: 'image',
-              title: 'Image',
-              type: 'image',
+              name: "image",
+              title: "Image",
+              type: "image",
               fields: [
                 defineField({
-                  name: 'alt',
-                  title: 'Alt',
-                  type: 'string',
+                  name: "alt",
+                  title: "Alt",
+                  type: "string",
                 }),
               ],
             }),
           ],
           preview: {
             select: {
-              title: 'title',
-              subtitle: 'tagline',
+              title: "title",
+              subtitle: "tagline",
             },
-            prepare({title, subtitle}) {
+            prepare({ title, subtitle }) {
               return {
-                title: title || 'Hero',
-                subtitle: subtitle || 'Hero',
-              }
+                title: title || "Hero",
+                subtitle: subtitle || "Hero",
+              };
             },
           },
         }),
         defineField({
-          name: 'halfWidth',
-          type: 'object',
-          hidden: ({parent}) => parent?.type !== 'halfWidth',
+          name: "halfWidth",
+          type: "object",
+          hidden: ({ parent }) => parent?.type !== "halfWidth",
           fields: [
             defineField({
-              name: 'title',
-              title: 'Title',
-              type: 'string',
+              name: "title",
+              title: "Title",
+              type: "string",
             }),
             defineField({
-              name: 'tagline',
-              title: 'Tagline',
-              type: 'text',
+              name: "tagline",
+              title: "Tagline",
+              type: "text",
             }),
             defineField({
-              name: 'image',
-              title: 'Image',
-              type: 'image',
+              name: "image",
+              title: "Image",
+              type: "image",
               fields: [
                 defineField({
-                  name: 'alt',
-                  title: 'Alt',
-                  type: 'string',
+                  name: "alt",
+                  title: "Alt",
+                  type: "string",
                 }),
               ],
             }),
           ],
         }),
         defineField({
-          name: 'video',
-          type: 'object',
-          hidden: ({parent}) => parent?.type !== 'video',
+          name: "video",
+          type: "object",
+          hidden: ({ parent }) => parent?.type !== "video",
           fields: [
             defineField({
-              name: 'title',
-              title: 'Title',
-              type: 'string',
+              name: "title",
+              title: "Title",
+              type: "string",
             }),
             defineField({
-              name: 'tagline',
-              title: 'Tagline',
-              type: 'text',
+              name: "tagline",
+              title: "Tagline",
+              type: "text",
             }),
           ],
         }),
@@ -119,19 +119,19 @@ export const heroBlock = defineType({
   ],
   preview: {
     select: {
-      type: 'hero.type',
+      type: "hero.type",
       // Full Width Hero
-      fullWidthTitle: 'hero.fullWidth.title',
-      fullWidthTagline: 'hero.fullWidth.tagline',
-      fullWidthImage: 'hero.fullWidth.image',
+      fullWidthTitle: "hero.fullWidth.title",
+      fullWidthTagline: "hero.fullWidth.tagline",
+      fullWidthImage: "hero.fullWidth.image",
       // Half Width Hero
-      halfWidthTitle: 'hero.halfWidth.title',
-      halfWidthTagline: 'hero.halfWidth.tagline',
-      halfWidthImage: 'hero.halfWidth.image',
+      halfWidthTitle: "hero.halfWidth.title",
+      halfWidthTagline: "hero.halfWidth.tagline",
+      halfWidthImage: "hero.halfWidth.image",
       // Video Hero
-      videoTitle: 'hero.video.title',
-      videoTagline: 'hero.video.tagline',
-      videoThumbnail: 'hero.video.thumbnail',
+      videoTitle: "hero.video.title",
+      videoTagline: "hero.video.tagline",
+      videoThumbnail: "hero.video.thumbnail",
     },
     prepare({
       type,
@@ -146,10 +146,10 @@ export const heroBlock = defineType({
       videoThumbnail,
     }) {
       const typeLabels = {
-        fullWidth: 'Full Width Hero',
-        halfWidth: 'Half Width Hero',
-        video: 'Video Hero',
-      }
+        fullWidth: "Full Width Hero",
+        halfWidth: "Half Width Hero",
+        video: "Video Hero",
+      };
 
       // Get the appropriate content based on type
       const content = type
@@ -170,13 +170,13 @@ export const heroBlock = defineType({
               media: videoThumbnail,
             },
           }[type as keyof typeof typeLabels]
-        : {}
+        : {};
 
       return {
-        title: type ? typeLabels[type as keyof typeof typeLabels] : 'Hero',
-        subtitle: content.title || content.tagline || 'Untitled',
+        title: type ? typeLabels[type as keyof typeof typeLabels] : "Hero",
+        subtitle: content.title || content.tagline || "Untitled",
         media: content.media || undefined,
-      }
+      };
     },
   },
-})
+});

@@ -14,7 +14,7 @@ export function Eyebrow({
     <p
       className={clsx(
         className,
-        "bg-pacific-8 prose w-fit rounded-2xl px-4 py-2 text-fluid-sm leading-6 text-sky-100 uppercase ring-2 ring-sky-900/10 md:text-fluid-base"
+        "bg-pacific-8 prose text-fluid-sm md:text-fluid-base w-fit rounded-2xl px-4 py-2 leading-6 text-sky-100 uppercase ring-2 ring-sky-900/10"
       )}
       {...props}
     />
@@ -29,11 +29,11 @@ export function Heading({
   return (
     <Element
       {...props}
-      data-dark={dark ? "true" : undefined}
       className={clsx(
         className,
         "font-headings text-4xl font-medium tracking-tighter text-pretty text-slate-800 data-[dark]:text-white sm:text-6xl"
       )}
+      data-dark={dark ? "true" : undefined}
     />
   );
 }
@@ -47,11 +47,11 @@ export function Subheading({
   return (
     <Element
       {...props}
-      data-dark={dark ? "true" : undefined}
       className={clsx(
         className,
         "data-[dark]:text-pacific-6 font-mono text-xs/5 font-semibold tracking-widest text-slate-600 uppercase"
       )}
+      data-dark={dark ? "true" : undefined}
     />
   );
 }
@@ -64,7 +64,7 @@ export function Lead({
     <p
       className={clsx(
         className,
-        "text-fluid-base font-medium text-slate-600 sm:text-fluid-lg lg:text-fluid-xl"
+        "text-fluid-base sm:text-fluid-lg lg:text-fluid-xl font-medium text-slate-600"
       )}
       {...props}
     />
@@ -97,10 +97,10 @@ export function BlockHeadingDark({
 }) {
   return (
     <div className="mx-auto max-w-2xl pb-8">
-      <h2 className="text-center text-fluid-xl font-semibold tracking-tight text-stone-800 dark:text-stone-200">
+      <h2 className="text-fluid-xl text-center font-semibold tracking-tight text-stone-800 dark:text-stone-200">
         {title}
       </h2>
-      <h3 className="mt-2 text-left text-fluid-sm font-normal tracking-tight text-balance text-stone-700 dark:text-stone-300">
+      <h3 className="text-fluid-sm mt-2 text-left font-normal tracking-tight text-balance text-stone-700 dark:text-stone-300">
         {description}
       </h3>
     </div>

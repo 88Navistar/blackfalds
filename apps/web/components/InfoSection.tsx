@@ -1,7 +1,7 @@
-import { type PortableTextBlock } from "next-sanity";
+import type { PortableTextBlock } from "next-sanity";
 
 import CustomPortableText from "@/components/PortableText";
-import { InfoSection } from "@/sanity.types";
+import type { InfoSection } from "@/sanity.types";
 
 type InfoProps = {
   block: InfoSection;

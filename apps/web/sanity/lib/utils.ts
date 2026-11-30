@@ -1,13 +1,9 @@
-import type { ImageUrlBuilder } from "@sanity/image-url";
-import type { SanityImageSource } from "@sanity/image-url";
+import type { ImageUrlBuilder, SanityImageSource } from "@sanity/image-url";
 import { createImageUrlBuilder } from "@sanity/image-url";
-import {
-  createDataAttribute,
-  type CreateDataAttributeProps,
-} from "next-sanity";
-
-import type { Link } from "@/sanity.types";
+import type { CreateDataAttributeProps } from "next-sanity";
+import { createDataAttribute } from "next-sanity";
 import { dataset, projectId, studioUrl } from "@/sanity/lib/api";
+import type { Link } from "@/sanity.types";
 
 // Minimal shape of a Sanity image field (replaces `Image` from the `sanity` package,
 // which the web app no longer depends on).
@@ -24,7 +20,7 @@ const imageBuilder: ImageUrlBuilder = createImageUrlBuilder({
 export const urlForImage = (source: Image) => {
   // Ensure that source image contains a valid reference
   if (!source?.asset?._ref) {
-    return undefined;
+    return;
   }
 
   return imageBuilder?.image(source).auto("format").fit("max");
@@ -49,16 +45,22 @@ export function resolveOpenGraphImage(
   width = 1200,
   height = 627
 ): { url: string; alt: string; width: number; height: number } | undefined {
-  if (!image) return;
+  if (!image) {
+    return;
+  }
   const url =
     urlForImage(image)?.width(1200).height(627).fit("crop").url() || "";
-  if (!url) return;
+  if (!url) {
+    return;
+  }
   return { url, alt: image?.alt || "", width, height };
 }
 
 // Depending on the type of link, we need to fetch the corresponding page, post, or URL.  Otherwise return null.
 export function linkResolver(link: Link | undefined) {
-  if (!link) return null;
+  if (!link) {
+    return null;
+  }
 
   if (!link.linkType && link.href) {
     link.linkType = "href";

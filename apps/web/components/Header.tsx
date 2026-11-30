@@ -13,16 +13,16 @@ import { ModeToggle } from "./ModeToggle";
 export default function Header() {
   const pathname = usePathname();
   return (
-    <header className="fixed inset-0 z-50 flex h-16 items-center bg-gold-200 md:h-28 dark:bg-gold-800">
+    <header className="bg-gold-200 dark:bg-gold-800 fixed inset-0 z-50 flex h-16 items-center md:h-28">
       <ContainerMD className="">
         <div className="flex items-center justify-between gap-4">
           <Link className="flex items-center gap-2" href="/">
             <Image
-              src="/logos/BAHS-logo.png"
               alt="Blackfalds"
-              width={100}
-              height={100}
               className="h-16 w-16 py-2 md:h-28 md:w-28"
+              height={100}
+              src="/logos/BAHS-logo.png"
+              width={100}
             />
           </Link>
 

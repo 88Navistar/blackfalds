@@ -42,15 +42,15 @@ const Link = ({
 export function NavDesktop({ pathname }: { pathname: string }) {
   return (
     <NavigationMenu
-      viewport={false}
       aria-label="Main navigation"
       className="rounded-lg bg-lime-900 px-12 py-6 lg:px-28"
+      viewport={false}
     >
       <NavigationMenuList>
-        {navItems.map(item => (
+        {navItems.map((item) => (
           <NavigationMenuItem
-            key={item.href}
             className="relative rounded-md text-lg font-medium transition-colors duration-200 ease-in-out"
+            key={item.href}
           >
             {item.children ? (
               <>
@@ -58,16 +58,16 @@ export function NavDesktop({ pathname }: { pathname: string }) {
                   {item.label}
                 </NavigationMenuTrigger>
                 <NavigationMenuContent>
-                  <ul className="min-w-[150px] space-y-1 rounded-md bg-popover p-1.5">
-                    {item.children.map(child => (
-                      <li key={child.href} className="w-full">
+                  <ul className="bg-popover min-w-[150px] space-y-1 rounded-md p-1.5">
+                    {item.children.map((child) => (
+                      <li className="w-full" key={child.href}>
                         <NavigationMenuLink asChild>
                           <Link
-                            href={child.href}
-                            className="hover:bg-pacific-7 block w-full rounded-md px-3 py-2 text-sm hover:text-slate-50"
                             aria-current={
                               pathname === child.href ? "page" : undefined
                             }
+                            className="hover:bg-pacific-7 block w-full rounded-md px-3 py-2 text-sm hover:text-slate-50"
+                            href={child.href}
                           >
                             {child.label}
                           </Link>
@@ -82,11 +82,11 @@ export function NavDesktop({ pathname }: { pathname: string }) {
                 <AnimatePresence>
                   {pathname === item.href && (
                     <motion.div
-                      className="bg-pacific-7 absolute inset-0 -z-10 rounded-md"
-                      layoutId="highlight"
-                      initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
+                      className="bg-pacific-7 absolute inset-0 -z-10 rounded-md"
                       exit={{ opacity: 0 }}
+                      initial={{ opacity: 0 }}
+                      layoutId="highlight"
                       transition={{
                         type: "spring",
                         stiffness: 350,
@@ -97,8 +97,8 @@ export function NavDesktop({ pathname }: { pathname: string }) {
                 </AnimatePresence>
                 <NavigationMenuLink asChild>
                   <Link
-                    href={item.href}
                     aria-current={pathname === item.href ? "page" : undefined}
+                    href={item.href}
                   >
                     {item.label}
                   </Link>

@@ -2,8 +2,8 @@
 /*
   ---break---
 */
-@plugin 'tailwindcss-animate';
-@plugin '@tailwindcss/typography';
+@plugin "tailwindcss-animate";
+@plugin "@tailwindcss/typography";
 /*
   ---break---
 */

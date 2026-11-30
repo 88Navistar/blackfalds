@@ -15,13 +15,13 @@ export default function CoverImage(props: CoverImageProps) {
 
   const image = source?.asset?._ref ? (
     <Image
-      className="rounded-lg shadow-md transition-shadow"
       alt={stegaClean(source?.alt) || ""}
+      className="rounded-lg shadow-md transition-shadow"
+      height={source?.asset?.metadata?.dimensions?.height || 800}
+      priority={priority}
+      sizes="100vw"
       src={urlForImage(source)?.auto("format").url() as string}
       width={source?.asset?.metadata?.dimensions?.width || 1280}
-      height={source?.asset?.metadata?.dimensions?.height || 800}
-      sizes="100vw"
-      priority={priority}
     />
   ) : (
     <div className="bg-slate-50" style={{ paddingTop: "100%" }} />
