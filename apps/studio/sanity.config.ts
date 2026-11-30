@@ -1,12 +1,11 @@
 /**
- * This config is used to configure your Sanity Studio.
+ * Sanity Studio configuration.
  * Learn more: https://www.sanity.io/docs/configuration
  */
 
 import { assist } from "@sanity/assist";
 import { visionTool } from "@sanity/vision";
-import { defineConfig } from "sanity";
-import type { DocumentLocation } from "sanity/presentation";
+import { defineConfig, defineSingleton } from "sanity";
 import {
   defineDocuments,
   defineLocations,
@@ -17,35 +16,16 @@ import { unsplashImageAsset } from "sanity-plugin-asset-source-unsplash";
 import { schemaTypes } from "./src/schemaTypes";
 import { structure } from "./src/structure";
 
-// Environment variables for project configuration
 const projectId = process.env.SANITY_STUDIO_PROJECT_ID || "8alr61oi";
 const dataset = process.env.SANITY_STUDIO_DATASET || "production";
 
-// URL for preview functionality, defaults to localhost:3000 if not set
-const SANITY_STUDIO_PREVIEW_URL =
+// The site the Presentation tool previews. Defaults to the local Next.js dev server.
+const previewUrl =
   process.env.SANITY_STUDIO_PREVIEW_URL || "http://localhost:3000";
 
-// Define the home location for the presentation tool
-const homeLocation = {
-  title: "Home",
-  href: "/",
-} satisfies DocumentLocation;
+const homeLocation = { title: "Home", href: "/" };
+const projectsLocation = { title: "Projects", href: "/projects" };
 
-// resolveHref() is a convenience function that resolves the URL
-// path for different document types and used in the presentation tool.
-function resolveHref(documentType?: string, slug?: string): string | undefined {
-  switch (documentType) {
-    case "post":
-      return slug ? `/projects/${slug}` : undefined;
-    case "resourcePage":
-      return slug ? `/${slug}` : undefined;
-    default:
-      console.warn("Invalid document type:", documentType);
-      return undefined;
-  }
-}
-
-// Main Sanity configuration
 export default defineConfig({
   name: "default",
   title: "Blackfalds Historical Society",
@@ -54,79 +34,102 @@ export default defineConfig({
   dataset,
 
   plugins: [
-    // Presentation tool configuration for Visual Editing
+    // Visual editing: https://www.sanity.io/docs/visual-editing/configuring-the-presentation-tool
     presentationTool({
       previewUrl: {
-        origin: SANITY_STUDIO_PREVIEW_URL,
+        initial: previewUrl,
         previewMode: {
           enable: "/api/draft-mode/enable",
         },
       },
       resolve: {
-        // The Main Document Resolver API provides a method of resolving a main document from a given route or route pattern. https://www.sanity.io/docs/presentation-resolver-api#57720a5678d9
+        // Which document to open for a given page of the site.
         mainDocuments: defineDocuments([
-          {
-            route: "/:slug",
-            filter: `_type == "resourcePage" && slug.current == $slug || _id == $slug`,
-          },
+          { route: "/", type: "homePageSingleton" },
+          { route: "/about", type: "aboutPage" },
+          { route: "/contact", type: "contactPage" },
           {
             route: "/projects/:slug",
-            filter: `_type == "post" && slug.current == $slug || _id == $slug`,
+            filter: `_type == "post" && slug.current == $slug`,
+          },
+          {
+            route: "/resources/:slug",
+            filter: `_type == "resourcePage" && slug.current == $slug`,
           },
         ]),
-        // Locations Resolver API allows you to define where data is being used in your application. https://www.sanity.io/docs/presentation-resolver-api#8d8bca7bfcd7
+        // Where each document appears on the site ("Used on" links).
         locations: {
           settings: defineLocations({
-            locations: [homeLocation],
-            message: "This document is used on all pages",
+            message: "This document is used on every page",
             tone: "positive",
           }),
-          page: defineLocations({
-            select: {
-              name: "name",
-              slug: "slug.current",
-            },
+          homePageSingleton: defineLocations({
+            locations: [homeLocation],
+          }),
+          aboutPage: defineLocations({
+            locations: [{ title: "About", href: "/about" }],
+          }),
+          contactPage: defineLocations({
+            locations: [{ title: "Contact", href: "/contact" }],
+          }),
+          post: defineLocations({
+            select: { title: "title", slug: "slug.current" },
             resolve: (doc) => ({
               locations: [
-                {
-                  title: doc?.name || "Untitled",
-                  href: resolveHref("page", doc?.slug)!,
-                },
+                ...(doc?.slug
+                  ? [
+                      {
+                        title: doc.title || "Untitled",
+                        href: `/projects/${doc.slug}`,
+                      },
+                    ]
+                  : []),
+                projectsLocation,
+                homeLocation,
               ],
             }),
           }),
-          post: defineLocations({
-            select: {
-              title: "title",
-              slug: "slug.current",
-            },
+          resourcePage: defineLocations({
+            select: { name: "name", slug: "slug.current" },
             resolve: (doc) => ({
-              locations: [
-                {
-                  title: doc?.title || "Untitled",
-                  href: resolveHref("post", doc?.slug)!,
-                },
-                {
-                  title: "Home",
-                  href: "/",
-                } satisfies DocumentLocation,
-              ].filter(Boolean) as DocumentLocation[],
+              locations: doc?.slug
+                ? [
+                    {
+                      title: doc.name || "Untitled",
+                      href: `/resources/${doc.slug}`,
+                    },
+                  ]
+                : [],
             }),
           }),
         },
       },
     }),
-    structureTool({
-      structure, // Custom studio structure configuration, imported from ./src/structure.ts
-    }),
-    // Additional plugins for enhanced functionality
+    structureTool({ structure }),
     unsplashImageAsset(),
     assist(),
     visionTool(),
   ],
 
-  // Schema configuration, imported from ./src/schemaTypes/index.ts
   schema: {
     types: schemaTypes,
+  },
+
+  document: {
+    // Native singletons (Studio 6.24+): one fixed document each. Studio keeps them
+    // out of every "create" menu and removes the Duplicate action.
+    // https://www.sanity.io/docs/studio/create-a-link-to-a-single-edit-page-in-your-main-document-type-list
+    singletons: [
+      // The settings document predates this setup and uses the id "siteSettings".
+      defineSingleton({
+        id: "settings",
+        documentId: "siteSettings",
+        schemaType: "settings",
+        title: "Site Settings",
+      }),
+      "homePageSingleton",
+      "aboutPage",
+      "contactPage",
+    ],
   },
 });

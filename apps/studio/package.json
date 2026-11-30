@@ -11,20 +11,20 @@
     "check-types": "tsc --noEmit",
     "deploy": "sanity deploy",
     "dev": "sanity dev",
-    "extract": "sanity schema extract --enforce-required-fields",
+    "extract": "sanity schema extract --enforce-required-fields --force",
     "start": "sanity start",
-    "typegen": "sanity schema extract --enforce-required-fields && sanity typegen generate && biome format --write ../web/sanity.types.ts"
+    "typegen": "sanity schema extract --enforce-required-fields --force && sanity typegen generate && biome format --write ../web/sanity.types.ts"
   },
   "dependencies": {
-    "@sanity/assist": "^4.4.8",
-    "@sanity/icons": "^3.7.4",
-    "@sanity/vision": "^4.22.0",
+    "@sanity/assist": "^6.3.1",
+    "@sanity/icons": "^5.4.0",
+    "@sanity/vision": "^6.25.0",
     "date-fns": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "sanity": "^4.22.0",
-    "sanity-plugin-asset-source-unsplash": "^3.1.0",
-    "styled-components": "^6.3.8"
+    "sanity": "^6.25.0",
+    "sanity-plugin-asset-source-unsplash": "^7.0.32",
+    "styled-components": "^6.7.0"
   },
   "devDependencies": {
     "@types/react": "catalog:",

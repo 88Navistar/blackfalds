@@ -1,7 +1,5 @@
-import { CogIcon } from "@sanity/icons";
+import { CogIcon } from "@sanity/icons/Cog";
 import { defineArrayMember, defineField, defineType } from "sanity";
-
-import * as demo from "../../lib/initialValues";
 
 /**
  * Settings schema Singleton.  Singletons are single documents that are displayed not in a collection, handy for things like site settings and other global configurations.
@@ -16,19 +14,16 @@ export const settings = defineType({
   fields: [
     defineField({
       name: "title",
-      description: "This field is the title of your blog.",
+      description: "The site title, used in browser tabs and search results.",
       title: "Title",
       type: "string",
-      initialValue: demo.title,
       validation: (rule) => rule.required(),
     }),
     defineField({
       name: "description",
-      description:
-        "Used both for the <meta> description tag for SEO, and the blog subheader.",
+      description: "Used for the <meta> description tag in search results.",
       title: "Description",
       type: "array",
-      initialValue: demo.description,
       of: [
         // Define a minified block content field for the description. https://www.sanity.io/docs/block-content
         defineArrayMember({
@@ -84,14 +79,8 @@ export const settings = defineType({
         defineField({
           name: "metadataBase",
           type: "url",
-          description: (
-            <a
-              href="https://nextjs.org/docs/app/api-reference/functions/generate-metadata#metadatabase"
-              rel="noreferrer noopener"
-            >
-              More information
-            </a>
-          ),
+          description:
+            "Base URL for social share images, e.g. https://www.blackfaldshistoricalsociety.com (Next.js metadataBase).",
         }),
       ],
     }),

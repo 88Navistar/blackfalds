@@ -1,13 +1,11 @@
 /**
- * Sanity CLI Configuration
- * This file configures the Sanity CLI tool with project-specific settings
- * and customizes the Vite bundler configuration.
- * Learn more: https://www.sanity.io/docs/cli
+ * Sanity CLI configuration (dev, build, deploy, typegen).
+ * Learn more: https://www.sanity.io/docs/cli-reference/cli-config
  */
 
 import { defineCliConfig } from "sanity/cli";
 
-const projectId = process.env.SANITY_STUDIO_PROJECT_ID || "<your project ID>";
+const projectId = process.env.SANITY_STUDIO_PROJECT_ID || "8alr61oi";
 const dataset = process.env.SANITY_STUDIO_DATASET || "production";
 
 export default defineCliConfig({
@@ -15,7 +13,8 @@ export default defineCliConfig({
     projectId,
     dataset,
   },
-  studioHost: process.env.SANITY_STUDIO_STUDIO_HOST || "", // Visit https://www.sanity.io/docs/environment-variables to learn more about using environment variables for local & production.
+  // The hosted Studio this repo deploys to (`pnpm deploy:studio`). The appId
+  // replaces the old `studioHost` setting.
   deployment: {
     appId: "wihie0asexbsp9gmrpd5t877",
     autoUpdates: true,

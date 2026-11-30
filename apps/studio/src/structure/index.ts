@@ -1,46 +1,35 @@
-import { CogIcon, HomeIcon, MarkerIcon, MoonIcon } from "@sanity/icons";
+import { CogIcon } from "@sanity/icons/Cog";
+import { HomeIcon } from "@sanity/icons/Home";
+import { MarkerIcon } from "@sanity/icons/Marker";
+import { MoonIcon } from "@sanity/icons/Moon";
 import type { StructureBuilder, StructureResolver } from "sanity/structure";
 
 /**
- * Structure builder is useful whenever you want to control how documents are grouped and
- * listed in the studio or for adding additional in-studio previews or content to documents.
- * Learn more: https://www.sanity.io/docs/structure-builder-introduction
+ * Studio sidebar. The four pages at the top are native singletons registered in
+ * sanity.config.ts (`document.singletons`); `S.documentTypeListItems()` already
+ * leaves singleton types out, so they appear only once.
+ * Learn more: https://www.sanity.io/docs/studio/structure-introduction
  */
 
-const DISABLED_TYPES = [
-  "settings",
-  "assist.instruction.context",
-  "homePageSingleton",
-  "aboutPage",
-  "contactPage",
-];
+// Plugin-owned document types that shouldn't appear in the sidebar.
+const HIDDEN_TYPES = new Set(["assist.instruction.context"]);
 
 export const structure: StructureResolver = (S: StructureBuilder) =>
   S.list()
     .title("Website Content")
     .items([
+      S.listItem().singleton("settings").title("Site Settings").icon(CogIcon),
       S.listItem()
-        .title("Site Settings")
-        .child(S.document().schemaType("settings").documentId("siteSettings"))
-        .icon(CogIcon),
-      S.listItem()
+        .singleton("homePageSingleton")
         .title("Home Page")
-        .child(
-          S.document()
-            .schemaType("homePageSingleton")
-            .documentId("homePageSingleton")
-        )
         .icon(HomeIcon),
+      S.listItem().singleton("aboutPage").title("About Page").icon(MarkerIcon),
       S.listItem()
-        .title("About Page")
-        .child(S.document().schemaType("aboutPage").documentId("aboutPage"))
-        .icon(MarkerIcon),
-      S.listItem()
+        .singleton("contactPage")
         .title("Contact Page")
-        .child(S.document().schemaType("contactPage").documentId("contactPage"))
         .icon(MoonIcon),
-      ...S.documentTypeListItems()
-        // Remove the "assist.instruction.context" and "settings" content  from the list of content types
-        .filter((listItem: any) => !DISABLED_TYPES.includes(listItem.getId())),
-      // Settings Singleton in order to view/edit the one particular document for Settings.  Learn more about Singletons: https://www.sanity.io/docs/create-a-link-to-a-single-edit-page-in-your-main-document-type-list
+      S.divider(),
+      ...S.documentTypeListItems().filter(
+        (listItem) => !HIDDEN_TYPES.has(listItem.getId() ?? "")
+      ),
     ]);
