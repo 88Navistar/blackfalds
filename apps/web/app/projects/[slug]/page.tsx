@@ -168,7 +168,7 @@ async function CachedPostPage({
         id="breadcrumb-list-project-slug"
         type="application/ld+json"
       />
-      <div className="dark:bg-brawn-950 bg-stone-50 px-2">
+      <div className="dark:bg-brawn-950 flow-root bg-stone-50 px-2">
         <div className="my-12 space-y-12 lg:my-24">
           <div className="space-y-6">
             <ContainerMD className="space-y-6 border-b border-gray-100 pb-6">
