@@ -1,20 +1,20 @@
 {
   "name": "studio",
-  "private": true,
   "version": "1.0.0",
-  "license": "UNLICENSED",
-  "scripts": {
-    "dev": "sanity dev",
-    "start": "sanity start",
-    "build": "sanity build",
-    "deploy": "sanity deploy",
-    "extract": "sanity schema extract --enforce-required-fields",
-    "typegen": "sanity schema extract --enforce-required-fields && sanity typegen generate",
-    "check-types": "tsc --noEmit"
-  },
+  "private": true,
   "keywords": [
     "sanity"
   ],
+  "license": "UNLICENSED",
+  "scripts": {
+    "build": "sanity build",
+    "check-types": "tsc --noEmit",
+    "deploy": "sanity deploy",
+    "dev": "sanity dev",
+    "extract": "sanity schema extract --enforce-required-fields",
+    "start": "sanity start",
+    "typegen": "sanity schema extract --enforce-required-fields && sanity typegen generate && biome format --write ../web/sanity.types.ts"
+  },
   "dependencies": {
     "@sanity/assist": "^4.4.8",
     "@sanity/icons": "^3.7.4",
@@ -27,17 +27,8 @@
     "styled-components": "^6.3.8"
   },
   "devDependencies": {
-    "@sanity/eslint-config-studio": "^5.0.2",
     "@types/react": "catalog:",
     "@workspace/typescript-config": "workspace:*",
-    "eslint": "^9.39.2",
-    "prettier": "^3.8.1",
     "typescript": "catalog:"
-  },
-  "prettier": {
-    "semi": false,
-    "printWidth": 100,
-    "bracketSpacing": false,
-    "singleQuote": true
   }
 }

@@ -5,8 +5,8 @@ packages:
 # Versions shared by more than one workspace package. Reference them with
 # "catalog:" in a package.json so both apps always resolve the same version.
 catalog:
-  '@types/react': 19.2.7
-  '@types/react-dom': 19.2.3
+  "@types/react": 19.2.7
+  "@types/react-dom": 19.2.3
   date-fns: ^4.1.0
   react: ^19.2.4
   react-dom: ^19.2.4
@@ -14,6 +14,6 @@ catalog:
 
 # Packages allowed to run install scripts (native binaries).
 allowBuilds:
-  '@tailwindcss/oxide': true
+  "@tailwindcss/oxide": true
   esbuild: true
   sharp: true

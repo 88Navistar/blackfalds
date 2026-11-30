@@ -2,10 +2,10 @@
   "name": "web",
   "private": true,
   "scripts": {
-    "dev": "next dev",
     "build": "next build",
-    "start": "next start",
-    "check-types": "tsc --noEmit"
+    "check-types": "tsc --noEmit",
+    "dev": "next dev",
+    "start": "next start"
   },
   "dependencies": {
     "@portabletext/types": "^4.0.1",
@@ -17,7 +17,6 @@
     "@radix-ui/react-slot": "^1.2.3",
     "@sanity/client": "^7.14.1",
     "@sanity/image-url": "^2.0.3",
-    "@typescript-eslint/parser": "^8.38.0",
     "@vercel/analytics": "^1.6.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -37,20 +36,13 @@
     "tailwindcss-animate": "^1.0.7"
   },
   "devDependencies": {
-    "@eslint/js": "^9.32.0",
     "@tailwindcss/postcss": "^4.1.18",
     "@tailwindcss/typography": "^0.5.19",
     "@types/node": "^25.0.10",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
-    "@typescript-eslint/eslint-plugin": "^8.38.0",
     "@workspace/typescript-config": "workspace:*",
-    "eslint": "^9.39.2",
-    "eslint-config-next": "^16.1.6",
-    "eslint-plugin-prettier": "^5.5.5",
-    "eslint-plugin-simple-import-sort": "^12.1.1",
     "postcss": "^8.5.6",
-    "prettier-plugin-tailwindcss": "^0.7.2",
     "tailwindcss": "^4.1.11",
     "typescript": "catalog:"
   }

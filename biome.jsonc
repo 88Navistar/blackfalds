@@ -1,0 +1,90 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "root": true,
+  // Next.js rules are added only for apps/web, in apps/web/biome.jsonc.
+  "extends": ["ultracite/biome/core", "ultracite/biome/react"],
+  "files": {
+    "includes": [
+      "!!**/.sanity",
+      "!**/public",
+      // Seed data and the extracted Studio schema are generated files.
+      "!**/*.ndjson",
+      "!apps/studio/schema.json"
+    ]
+  },
+  "linter": {
+    "rules": {
+      "style": {
+        // React components use PascalCase file names, which is the convention here.
+        "useFilenamingConvention": "off"
+      },
+      "security": {
+        // Every page injects its JSON-LD with a <script dangerouslySetInnerHTML>.
+        "noDangerouslySetInnerHtml": "off"
+      }
+    }
+  },
+  // TEMPORARY BACKLOG (2026-11-29): violations already in the code when Ultracite
+  // was adopted, demoted to warnings so `pnpm check` only fails on new problems.
+  // Most sit in pages being rewritten for Cache Components. Clear them, then
+  // delete this override.
+  //
+  // Not on the list on purpose: useConsistentTypeDefinitions. Its fix turns
+  // `type` into `interface`, which changes what types are assignable to.
+  "overrides": [
+    {
+      "includes": ["**"],
+      "linter": {
+        "rules": {
+          "a11y": {
+            "noLabelWithoutControl": "warn",
+            "noSvgWithoutTitle": "warn",
+            "useButtonType": "warn",
+            "useSemanticElements": "warn"
+          },
+          "complexity": { "useOptionalChain": "warn" },
+          "correctness": {
+            "noUnusedFunctionParameters": "warn",
+            "noUnusedVariables": "warn"
+          },
+          "performance": { "noJsxPropsBind": "warn" },
+          "style": {
+            "noNonNullAssertion": "warn",
+            "useConsistentBuiltinInstantiation": "warn",
+            "useConsistentTypeDefinitions": "warn",
+            "useDestructuring": "warn",
+            "useDomQuerySelector": "warn"
+          },
+          "suspicious": {
+            "noArrayIndexKey": "warn",
+            "noDoubleEquals": "warn",
+            "noEmptyBlockStatements": "warn",
+            "noEqualsToNull": "warn",
+            "noExplicitAny": "warn",
+            "noLeakedRender": "warn",
+            "noShadow": "warn",
+            "noUnnecessaryConditions": "warn"
+          }
+        }
+      }
+    },
+    {
+      // Written by `pnpm typegen`. It's formatted but not linted: any lint fix
+      // would be erased the next time typegen runs.
+      "includes": ["**/sanity.types.ts"],
+      "linter": { "enabled": false }
+    },
+    {
+      // shadcn/ui components. `import * as React` and similar are the upstream
+      // pattern; rewriting them breaks future `shadcn add` updates.
+      "includes": ["apps/web/components/ui/**"],
+      "linter": {
+        "rules": {
+          "performance": { "noNamespaceImport": "off" },
+          "style": { "useDestructuring": "off" },
+          "suspicious": { "noUnnecessaryConditions": "off" }
+        }
+      }
+    }
+  ]
+}

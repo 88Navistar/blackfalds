@@ -1,25 +1,29 @@
 {
   "name": "blackfalds",
-  "description": "Blackfalds and Area Historical Society website and Sanity Studio",
   "private": true,
+  "description": "Blackfalds and Area Historical Society website and Sanity Studio",
+  "scripts": {
+    "build": "turbo run build",
+    "build:studio": "turbo run build --filter=studio",
+    "build:web": "turbo run build --filter=web",
+    "check": "ultracite check",
+    "check-types": "turbo run check-types",
+    "deploy:studio": "pnpm --filter studio run deploy",
+    "dev": "turbo run dev",
+    "dev:studio": "pnpm --filter studio run dev",
+    "dev:web": "pnpm --filter web run dev",
+    "fix": "ultracite fix",
+    "typegen": "pnpm --filter studio run typegen"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.8",
+    "@workspace/typescript-config": "workspace:*",
+    "turbo": "^2.11.13",
+    "typescript": "catalog:",
+    "ultracite": "8.3.1"
+  },
   "packageManager": "pnpm@12.23.0",
   "engines": {
     "node": ">=24"
-  },
-  "scripts": {
-    "dev": "turbo run dev",
-    "dev:web": "pnpm --filter web run dev",
-    "dev:studio": "pnpm --filter studio run dev",
-    "build": "turbo run build",
-    "build:web": "turbo run build --filter=web",
-    "build:studio": "turbo run build --filter=studio",
-    "check-types": "turbo run check-types",
-    "typegen": "pnpm --filter studio run typegen",
-    "deploy:studio": "pnpm --filter studio run deploy"
-  },
-  "devDependencies": {
-    "@workspace/typescript-config": "workspace:*",
-    "turbo": "^2.11.13",
-    "typescript": "catalog:"
   }
 }
