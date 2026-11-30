@@ -55,7 +55,7 @@ export const citationReference = `
 const linkReference = `
   _type == "link" => {
     "resourcePage": resourcePage->slug.current,
-    "project": post->slug.current,
+    "project": project->slug.current,
     "href": href,
     "staticpage": staticpage,
     "mail": mail,
@@ -157,6 +157,7 @@ export const homePageSingletonQuery = defineQuery(`
         size,
         indicators,
         images[]{
+      _key,
       asset->{
         _id,
         url,
@@ -365,6 +366,7 @@ export const postQuery = defineQuery(`
         size,
         indicators,
         images[]{
+      _key,
       asset->{
         _id,
         url,

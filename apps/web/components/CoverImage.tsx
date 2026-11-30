@@ -2,16 +2,16 @@ import { stegaClean } from "@sanity/client/stega";
 import { Image } from "next-sanity/image";
 
 import { ContainerMD } from "@/components/ContainerMD";
+import type { SanityImageValue } from "@/sanity/lib/utils";
 import { urlForImage } from "@/sanity/lib/utils";
 
 interface CoverImageProps {
-  image: any;
+  image?: SanityImageValue | null;
   priority?: boolean;
 }
 
 export default function CoverImage(props: CoverImageProps) {
   const { image: source, priority } = props;
-  const aspectRatio = source?.asset?.metadata?.dimensions?.aspectRatio;
 
   const image = source?.asset?._ref ? (
     <Image

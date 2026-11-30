@@ -1,23 +1,26 @@
+import type { StegaBranded } from "@sanity/client/stega";
+import { stegaClean } from "@sanity/client/stega";
 import Image from "next/image";
 
-// TODO: Add type for hero
-export default function HeroSection({ hero }: any) {
-  if (!hero?.hero?.type) {
-    return null;
-  }
+import type { HomePageSingletonQueryResult } from "@/sanity.types";
 
-  switch (hero.hero.type) {
+type Hero = StegaBranded<NonNullable<HomePageSingletonQueryResult>["hero"]>;
+
+export default function HeroSection({ hero }: { hero: Hero | null }) {
+  // `type` is a plain string field, so it carries stega markers in draft mode.
+  const heroType: string | null | undefined = stegaClean(hero?.hero?.type);
+  switch (heroType) {
     case "fullWidth": {
-      const fullWidthData = hero.hero.fullWidth;
+      const fullWidthData = hero?.hero?.fullWidth;
       if (!fullWidthData) {
         return null;
       }
 
       return (
         <div className="relative">
-          {fullWidthData.image?.asset && (
+          {fullWidthData.image?.asset ? (
             <Image
-              alt={fullWidthData.image.alt || "Blackfalds 1880"}
+              alt={stegaClean(fullWidthData.image.alt) || "Blackfalds 1880"}
               className="mt-8 w-full rounded-sm shadow-lg md:mt-16"
               height={
                 fullWidthData.image.asset.metadata?.dimensions?.height || 704
@@ -29,7 +32,7 @@ export default function HeroSection({ hero }: any) {
                 fullWidthData.image.asset.metadata?.dimensions?.width || 1800
               }
             />
-          )}
+          ) : null}
           <div className="absolute inset-x-50 top-2 flex flex-col items-center justify-center text-center whitespace-nowrap lg:top-10">
             <h2 className="xs:text-fluid-lg font-headings text-fluid-base sm:text-fluid-2xl lg:text-fluid-3xl font-bold text-stone-900 drop-shadow-lg">
               {fullWidthData.title}
@@ -43,16 +46,10 @@ export default function HeroSection({ hero }: any) {
     }
 
     case "halfWidth":
-      return (
-        // Half width hero component
-        <div>Half width hero coming soon...</div>
-      );
+      return <div>Half width hero coming soon...</div>;
 
     case "video":
-      return (
-        // Video hero component
-        <div>Video hero coming soon...</div>
-      );
+      return <div>Video hero coming soon...</div>;
 
     default:
       return null;

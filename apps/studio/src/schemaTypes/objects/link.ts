@@ -7,6 +7,10 @@ import { defineField, defineType } from "sanity";
  * Learn more: https://www.sanity.io/docs/object-type
  */
 
+interface LinkParent {
+  linkType?: string;
+}
+
 export const link = defineType({
   name: "link",
   title: "Link",
@@ -17,14 +21,14 @@ export const link = defineType({
       name: "linkType",
       title: "Link Type",
       type: "string",
-      initialValue: "url",
+      initialValue: "href",
       options: {
         list: [
           { title: "URL", value: "href" },
           { title: "Page", value: "staticpage" },
           { title: "Resources", value: "resourcePage" },
           { title: "Email", value: "mail" },
-          { title: "Project", value: "post" },
+          { title: "Project", value: "project" },
         ],
         layout: "radio",
       },
@@ -36,8 +40,11 @@ export const link = defineType({
       hidden: ({ parent }) => parent?.linkType !== "href",
       validation: (Rule) =>
         // Custom validation to ensure URL is provided if the link type is 'href'
-        Rule.custom((value, context: any) => {
-          if (context.parent?.linkType === "href" && !value) {
+        Rule.custom((value, context) => {
+          if (
+            (context.parent as LinkParent | undefined)?.linkType === "href" &&
+            !value
+          ) {
             return "URL is required when Link Type is URL";
           }
           return true;
@@ -77,9 +84,13 @@ export const link = defineType({
       to: [{ type: "post" }],
       hidden: ({ parent }) => parent?.linkType !== "project",
       validation: (Rule) =>
-        // Custom validation to ensure post reference is provided if the link type is 'post'
-        Rule.custom((value, context: any) => {
-          if (context.parent?.linkType === "post" && !value) {
+        // A project must be chosen when the link type is Project.
+        Rule.custom((value, context) => {
+          if (
+            (context.parent as LinkParent | undefined)?.linkType ===
+              "project" &&
+            !value
+          ) {
             return "Project reference is required when Link Type is Project";
           }
           return true;

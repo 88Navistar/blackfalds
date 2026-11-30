@@ -1,10 +1,10 @@
 import { stegaClean } from "@sanity/client/stega";
 import { Image } from "next-sanity/image";
-
+import type { SanityImageValue } from "@/sanity/lib/utils";
 import { urlForImage } from "@/sanity/lib/utils";
 
 interface PostsImageProps {
-  image: any;
+  image?: SanityImageValue | null;
   priority?: boolean;
 }
 

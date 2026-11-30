@@ -1,44 +1,47 @@
+import type { StegaBranded } from "@sanity/client/stega";
+
 import CarouselOne from "@/components/modules/carousel-one";
 import FullWidthImage from "@/components/modules/FullWidthImage";
 import TextWrapImage from "@/components/modules/TextWrapImage";
 import CustomPortableText from "@/components/PortableText";
+import type { PostQueryResult } from "@/sanity.types";
 
 import Acknowledgement from "./Acknowledgement";
 
-type Module<T = any> = {
-  _type: string;
-  _key: string;
-} & T;
+/** One entry of a post's `modules` array, as returned by `postQuery`. */
+type Module = StegaBranded<
+  NonNullable<NonNullable<PostQueryResult>["modules"]>[number]
+>;
 
 export function ModuleContent({ module }: { module: Module }) {
-  if (!(module && module._type)) {
-    return null;
-  }
   switch (module._type) {
     case "acknowledgement":
-      return <Acknowledgement content={module.content} key={module._key} />;
+      return <Acknowledgement content={module.content} />;
     case "fullWidthImage":
-      return <FullWidthImage {...module} key={module._key} />;
+      return <FullWidthImage caption={module.caption} image={module.image} />;
     case "moduleBlock":
       return (
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-center px-4 lg:px-0">
-          <CustomPortableText key={module._key} value={module.content} />
+          <CustomPortableText value={module.content} />
         </div>
       );
     case "textWrapImage":
-      return <TextWrapImage {...module} key={module._key} />;
+      return (
+        <TextWrapImage
+          alignment={module.alignment}
+          content={module.content}
+          image={module.image}
+          width={module.width}
+        />
+      );
     case "carouselOne":
-      return <CarouselOne block={module} key={module._key} />;
+      return <CarouselOne block={module} />;
     default:
       return null;
   }
 }
 
 export default function Modules({ modules = [] }: { modules?: Module[] }) {
-  if (!(modules && Array.isArray(modules))) {
-    return null;
-  }
-
   return (
     <div className="relative w-full overflow-hidden">
       {modules.map((module) => (

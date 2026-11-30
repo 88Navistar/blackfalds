@@ -1,10 +1,10 @@
 import { ContainerTwo } from "@/components/ContainerTwo";
 import { cn } from "@/lib/utils";
 
-type ContainerBlockProps = {
+interface ContainerBlockProps {
   children: React.ReactNode;
   className?: string;
-};
+}
 // Used for CarouselOne
 export default function ContainerBlock({
   children,

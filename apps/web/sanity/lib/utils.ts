@@ -3,100 +3,115 @@ import { createImageUrlBuilder } from "@sanity/image-url";
 import type { CreateDataAttributeProps } from "next-sanity";
 import { createDataAttribute } from "next-sanity";
 import { dataset, projectId, studioUrl } from "@/sanity/lib/api";
-import type { Link } from "@/sanity.types";
-
-// Minimal shape of a Sanity image field (replaces `Image` from the `sanity` package,
-// which the web app no longer depends on).
-type Image = {
-  asset?: { _ref?: string } | null;
-  alt?: string | null;
-  [key: string]: unknown;
-};
 
 /**
- * A `link` object as returned by the `linkReference` GROQ projection in
- * queries.ts: references are already resolved to slugs.
+ * A Sanity image field as our queries return it. The asset is either a plain
+ * reference or dereferenced with `url` / `metadata` (see `imageWithMetadata` in
+ * queries.ts). Replaces `Image` from the `sanity` package, which the web app
+ * doesn't depend on.
  */
-type ResolvedLinkValue = Omit<Link, "resourcePage" | "post"> & {
-  resourcePage?: string | null;
-  project?: string | null;
-};
+export interface SanityImageValue {
+  alt?: string | null;
+  asset?: {
+    _ref?: string;
+    metadata?: {
+      dimensions?: {
+        aspectRatio?: number | null;
+        height?: number | null;
+        width?: number | null;
+      } | null;
+      lqip?: string | null;
+    } | null;
+    mimeType?: string | null;
+    url?: string | null;
+  } | null;
+  [key: string]: unknown;
+}
+
+/**
+ * A link as stored in Sanity or as returned by the `linkReference` projection
+ * in queries.ts (where `resourcePage` and `project` are resolved to slugs).
+ */
+export interface LinkValue {
+  href?: string | null;
+  linkType?: string | null;
+  mail?: string | null;
+  openInNewTab?: boolean | null;
+  project?: unknown;
+  resourcePage?: unknown;
+  staticpage?: string | null;
+}
+
 const imageBuilder: ImageUrlBuilder = createImageUrlBuilder({
-  projectId: projectId || "",
-  dataset: dataset || "",
+  projectId,
+  dataset,
 });
-// Must have _ref asset{_ref}
-export const urlForImage = (source: Image | null | undefined) => {
-  // Ensure that source image contains a valid reference
+
+/** URL builder for an image field; undefined if it has no asset reference. */
+export const urlForImage = (source: SanityImageValue | null | undefined) => {
   if (!source?.asset?._ref) {
     return;
   }
 
-  return imageBuilder?.image(source).auto("format").fit("max");
+  return imageBuilder.image(source).auto("format").fit("max");
 };
-// Use this one to avoid _ref condition
+
+/** URL builder that doesn't require an asset `_ref` (SVGs are left as-is). */
 export const urlFor = (source: SanityImageSource): ImageUrlBuilder => {
-  const builder = createImageUrlBuilder({ projectId, dataset });
-  const imageBuilderTwo: ImageUrlBuilder = builder.image(source);
+  const builder = imageBuilder.image(source);
+  const isSvg =
+    (source as { asset?: { mimeType?: string } }).asset?.mimeType ===
+    "image/svg+xml";
 
-  // Check if it's an object with asset property that has mimeType
-  const sourceObj = source as { asset?: { mimeType?: string } };
-  const isSvg = sourceObj?.asset?.mimeType === "image/svg+xml";
-
-  if (isSvg) {
-    return imageBuilderTwo;
-  }
-
-  return imageBuilderTwo.format("webp").fit("crop");
+  return isSvg ? builder : builder.format("webp").fit("crop");
 };
+
 export function resolveOpenGraphImage(
-  image: Image | null | undefined,
+  image: SanityImageValue | null | undefined,
   width = 1200,
   height = 627
 ): { url: string; alt: string; width: number; height: number } | undefined {
   if (!image) {
     return;
   }
-  const url =
-    urlForImage(image)?.width(1200).height(627).fit("crop").url() || "";
+  const url = urlForImage(image)?.width(width).height(height).fit("crop").url();
   if (!url) {
     return;
   }
-  return { url, alt: image?.alt || "", width, height };
+  return { url, alt: image.alt || "", width, height };
 }
 
-// Turns a resolved `link` object into a URL, or null if it can't be resolved.
-export function linkResolver(link: ResolvedLinkValue | undefined) {
+const asString = (value: unknown) =>
+  typeof value === "string" && value ? value : null;
+
+/** Turns a link into a URL, or null if it can't be resolved. */
+export function linkResolver(link: LinkValue | null | undefined) {
   if (!link) {
     return null;
   }
 
-  if (!link.linkType && link.href) {
-    link.linkType = "href";
-  }
+  // Older links have an href but no linkType.
+  const linkType = link.linkType ?? (link.href ? "href" : null);
 
-  switch (link.linkType) {
+  switch (linkType) {
     case "href":
-      return link.href || null;
+      return asString(link.href);
     case "staticpage":
-      return link.staticpage || null;
-    case "resourcePage":
-      if (link?.resourcePage && typeof link.resourcePage === "string") {
-        return `/resources/${link.resourcePage}`;
-      }
-      break;
-    // Internal project links: the schema value is "post" and the query returns
-    // the referenced post's slug as `project`.
-    case "post":
-      if (link?.project && typeof link.project === "string") {
-        return `/projects/${link.project}`;
-      }
-      break;
-    case "mail":
-      if (link?.mail && typeof link.mail === "string") {
-        return `mailto:${link.mail}`;
-      }
-      break;
+      return asString(link.staticpage);
+    case "resourcePage": {
+      const slug = asString(link.resourcePage);
+      return slug ? `/resources/${slug}` : null;
+    }
+    // Rich text links use "project"; older link objects used "post".
+    case "project":
+    case "post": {
+      const slug = asString(link.project);
+      return slug ? `/projects/${slug}` : null;
+    }
+    case "mail": {
+      const email = asString(link.mail);
+      return email ? `mailto:${email}` : null;
+    }
     default:
       return null;
   }

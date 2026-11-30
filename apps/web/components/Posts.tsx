@@ -42,11 +42,11 @@ const Post = ({ post }: { post: PostCard }) => {
       </Link>
       <div className="flex flex-1 flex-col">
         <CardHeader className="space-y-2">
-          {category && (
+          {category ? (
             <Badge className="text-sm text-stone-200" variant="green">
               {category.name}
             </Badge>
-          )}
+          ) : null}
           <h3 className="font-headings text-3xl font-semibold text-stone-900 dark:text-stone-100">
             <Link
               className="transition-colors hover:text-lime-600"
@@ -75,19 +75,18 @@ const Posts = ({
   children: React.ReactNode;
   heading?: string;
   subHeading?: string;
-  coverImage?: any;
 }) => (
   <div>
-    {heading && (
+    {heading ? (
       <h2 className="font-headings text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">
         {heading}
       </h2>
-    )}
-    {subHeading && (
+    ) : null}
+    {subHeading ? (
       <p className="mt-2 text-lg leading-8 text-stone-700 dark:text-stone-300">
         {subHeading}
       </p>
-    )}
+    ) : null}
     <div className="mt-6 space-y-12 border-t border-stone-800 pt-6 dark:border-stone-200">
       {children}
     </div>

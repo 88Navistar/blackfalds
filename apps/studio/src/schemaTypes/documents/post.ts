@@ -63,7 +63,10 @@ export const post = defineType({
           validation: (rule) => {
             // Custom validation to ensure alt text is provided if the image is present. https://www.sanity.io/docs/validation
             return rule.custom((alt, context) => {
-              if ((context.document?.coverImage as any)?.asset?._ref && !alt) {
+              const coverImage = context.document?.coverImage as
+                | { asset?: { _ref?: string } }
+                | undefined;
+              if (coverImage?.asset?._ref && !alt) {
                 return "Required";
               }
               return true;

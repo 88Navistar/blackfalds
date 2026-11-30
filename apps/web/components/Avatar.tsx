@@ -1,18 +1,19 @@
 import { Image } from "next-sanity/image";
 
 import DateComponent from "@/components/Date";
+import type { SanityImageValue } from "@/sanity/lib/utils";
 import { urlForImage } from "@/sanity/lib/utils";
 
-type Props = {
+interface AvatarProps {
+  date: string;
   person: {
     firstName: string | null;
     lastName: string | null;
-    picture?: any;
+    picture?: SanityImageValue | null;
   };
-  date: string;
-};
+}
 
-export default function Avatar({ person, date }: Props) {
+export default function Avatar({ person, date }: AvatarProps) {
   const { firstName, lastName, picture } = person;
 
   return (
@@ -37,11 +38,11 @@ export default function Avatar({ person, date }: Props) {
         <div className="mr-1">By </div>
       )}
       <div className="flex flex-col">
-        {firstName && lastName && (
+        {firstName && lastName ? (
           <div className="font-bold">
             {firstName} {lastName}
           </div>
-        )}
+        ) : null}
         <div className="text-sm text-gray-500">
           <DateComponent dateString={date} />
         </div>

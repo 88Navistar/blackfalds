@@ -1,11 +1,11 @@
 import Link from "next/link";
-
+import type { LinkValue } from "@/sanity/lib/utils";
 import { linkResolver } from "@/sanity/lib/utils";
 
 interface ResolvedLinkProps {
   children: React.ReactNode;
   className?: string;
-  link: any;
+  link?: LinkValue | null;
 }
 
 export default function ResolvedLink({
